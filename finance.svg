@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" fill="none" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="glass" x2="0.8" y2="1">
+      <stop stop-color="#f8fcff"/>
+      <stop offset="1" stop-color="#b5d3ff" stop-opacity=".65"/>
+    </linearGradient>
+    <linearGradient id="front" x2=".22" y2="1">
+      <stop stop-color="#96c4ff"/>
+      <stop offset=".45" stop-color="#387cff"/>
+      <stop offset="1" stop-color="#1746eb"/>
+    </linearGradient>
+    <linearGradient id="side" x2=".25" y2="1">
+      <stop stop-color="#275fff"/>
+      <stop offset="1" stop-color="#072abd"/>
+    </linearGradient>
+    <linearGradient id="top" x2="1" y2=".3">
+      <stop stop-color="#bddaFF"/>
+      <stop offset="1" stop-color="#578eff"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#3b75ed"/>
+      <stop offset=".14" stop-color="#a1caff"/>
+      <stop offset=".31" stop-color="#eaf6ff"/>
+      <stop offset=".54" stop-color="#8fbbff"/>
+      <stop offset=".82" stop-color="#3769e3"/>
+      <stop offset="1" stop-color="#143bb9"/>
+    </linearGradient>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M20 0H0V20" stroke="#719ef5" stroke-width="1.3"/>
+    </pattern>
+    <pattern id="ridges" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path d="M1 0v4" stroke="#163e9c" stroke-opacity=".5"/>
+    </pattern>
+    <filter id="shadow" x="-35%" y="-50%" width="170%" height="200%">
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
+    <path id="cross" d="M-6 0H6M0-6V6" stroke="#7199e2" stroke-width="1.3"/>
+    <path id="plane" d="M50 334 410 190 610 270 250 414Z"/>
+    <g id="cap">
+      <path d="M-60 0 0-24 60 0 0 24Z" fill="url(#top)" stroke="#205def"/>
+      <path d="M-59 0 0 23.6 59 0" stroke="#d7efff" stroke-width="1.5"/>
+    </g>
+    <path id="rim" d="M-80 0a80 34 0 0 0 160 0v12a80 34 0 0 1-160 0Z"/>
+    <g id="coin">
+      <use href="#rim" fill="url(#edge)" stroke="#194ec8"/>
+      <use href="#rim" fill="url(#ridges)"/>
+      <path d="M-80 1a80 34 0 0 0 160 0" stroke="#c6e4ff" stroke-width="2"/>
+      <ellipse rx="80" ry="34" fill="#eaf5ff" stroke="#2358da"/>
+      <ellipse rx="70" ry="29" fill="url(#glass)" stroke="#5281ed" stroke-width="1.5"/>
+      <ellipse cy="1" rx="68" ry="27" stroke="white" stroke-width="1.5"/>
+      <path transform="scale(1 .425) rotate(-22)" fill="#2453ca" fill-rule="evenodd"
+            d="M-22-47H5C52-47 52 13 5 13H-7v7h29v10H-7v15h-15V30h-12V20h12v-7h-12V0h12ZM-7-33V0H6C31 0 31-33 6-33Z"/>
+    </g>
+  </defs>
+
+  <!-- Construction lines -->
+  <g stroke="#86a8ea" stroke-dasharray="4 5">
+    <path d="M0 354 519 146M9 318 377 465M125 464 640 258M308 149 640 282"/>
+    <path d="M50 384V123M250 460V309M610 324V134M491 235V23M371 234V31"/>
+    <path d="M308 68H587M432 44H555M98 285V166M191 212V88M281 147V61"/>
+  </g>
+  <use href="#cross" x="50" y="123"/>
+  <use href="#cross" x="126" y="68"/>
+  <use href="#cross" x="555" y="44"/>
+  <use href="#cross" x="610" y="134"/>
+  <use href="#cross" x="250" y="458"/>
+  <use href="#cross" x="44" y="411"/>
+  <use href="#cross" x="590" y="426"/>
+
+  <!-- Layered plotting plane -->
+  <use href="#plane" y="30" fill="#3669d7" opacity=".21" filter="url(#shadow)"/>
+  <use href="#plane" y="20" fill="url(#glass)" stroke="#83a6f1"/>
+  <path d="M50 334v9l200 80 360-144v-9" fill="url(#edge)" stroke="#5486ed"/>
+  <use href="#plane" fill="url(#glass)" stroke="#3974f5" stroke-width="1.5"/>
+  <path transform="matrix(1 -.4 1 .4 50 334)" d="M0 0H360V200H0Z" fill="url(#grid)"/>
+  <path d="m51 335 199 79.6L609 271" stroke="white" stroke-width="2"/>
+
+  <!-- Columns, back to front -->
+  <path d="m98 343 333-133 121 48-330 136Z" fill="#174ada" opacity=".3" filter="url(#shadow)"/>
+  <g stroke="#1449e0" stroke-width="1.2">
+    <g transform="translate(431 68)">
+      <path d="M-60 0 0 24V190l-60-24Z" fill="url(#front)"/>
+      <path d="M60 0 0 24V190l60-24Z" fill="url(#side)"/>
+      <path d="M0 24V190" stroke="#90bcff"/>
+      <use href="#cap"/>
+    </g>
+    <g transform="translate(341 147)" opacity=".83">
+      <path d="M-60 0 0 24V147l-60-24Z" fill="url(#front)"/>
+      <path d="M60 0 0 24V147l60-24Z" fill="url(#side)"/>
+      <path d="M0 24V147" stroke="#baddff"/>
+      <use href="#cap"/>
+    </g>
+    <g transform="translate(251 213)" opacity=".63">
+      <path d="M-60 0 0 24V117l-60-24Z" fill="url(#front)"/>
+      <path d="M60 0 0 24V117l60-24Z" fill="url(#side)"/>
+      <path d="M0 24V117" stroke="#d8efff"/>
+      <use href="#cap"/>
+    </g>
+    <g transform="translate(161 285)" opacity=".45">
+      <path d="M-60 0 0 24V81l-60-24Z" fill="url(#front)"/>
+      <path d="M60 0 0 24V81l60-24Z" fill="url(#side)"/>
+      <path d="M0 24V81" stroke="white"/>
+      <use href="#cap"/>
+    </g>
+  </g>
+
+  <!-- Trend line -->
+  <g stroke="#164fee" stroke-width="3.5" stroke-linecap="round" fill="white">
+    <path d="M34 266 98 206 148 217 214 126 264 141 345 42m-23 4 23-4 1 23" fill="none"/>
+    <circle cx="98" cy="206" r="6"/>
+    <circle cx="148" cy="217" r="6"/>
+    <circle cx="214" cy="126" r="6"/>
+    <circle cx="264" cy="141" r="6"/>
+  </g>
+
+  <!-- Rouble coins -->
+  <ellipse cx="502" cy="382" rx="113" ry="38" filter="url(#shadow)" fill="#143ec4" opacity=".23"/>
+  <g transform="translate(502 272)">
+    <use href="#coin" y="84"/>
+    <use href="#coin" y="72"/>
+    <use href="#coin" y="60"/>
+    <use href="#coin" y="48"/>
+    <use href="#coin" y="36"/>
+    <use href="#coin" y="24"/>
+    <use href="#coin" y="12"/>
+    <use href="#coin"/>
+  </g>
+  <ellipse cx="394" cy="417" rx="80" ry="23" filter="url(#shadow)" fill="#143ec4" opacity=".2"/>
+  <g transform="translate(393 379) scale(.88)">
+    <use href="#coin" y="24"/>
+    <use href="#coin" y="12"/>
+    <use href="#coin"/>
+  </g>
+</svg>
