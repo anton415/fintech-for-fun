@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Финтех как хобби — практический курс</title>
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <div class="brand">
+        <img src="mark.svg" width="35" height="34" alt="">
+        Финтех как хобби
+      </div>
+      <nav aria-label="Разделы страницы">
+        <a href="#project">Проект</a>
+        <a href="#roles">Профессии</a>
+        <a href="#start">С чего начать</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap intro">
+        <div>
+          <p class="label">Практический курс</p>
+          <h1>Финтех <br>как хобби</h1>
+          <p class="summary">Создадим калькулятор для покупок и попробуем себя в шести профессиях — от менеджера продукта до DevOps‑инженера.</p>
+          <a class="button" href="#project">
+            К учебному проекту
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M10 2v15m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            </svg>
+          </a>
+        </div>
+        <img src="finance.svg" width="640" height="480" alt="">
+      </div>
+    </section>
+
+    <section class="wrap project" id="project">
+      <div>
+        <p class="label"><span>01</span> Учебный проект</p>
+        <h2>Финансовый калькулятор для покупок</h2>
+        <p class="question">Хватит ли денег на всё, что лежит в корзине?</p>
+        <table aria-label="Пример корзины">
+          <thead>
+            <tr><th scope="col">Покупка</th><th scope="col">Цена</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Хлеб</th><td>80 ₽</td></tr>
+            <tr><th scope="row">Молоко</th><td>120 ₽</td></tr>
+            <tr><th scope="row">Сыр</th><td>300 ₽</td></tr>
+          </tbody>
+          <tfoot>
+            <tr><th scope="row">Итого</th><td>500 ₽</td></tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <figure>
+        <figcaption>Сравнение бюджетов</figcaption>
+        <p class="legend">Стоимость корзины — 500 ₽</p>
+        <div class="plot">
+          <div class="scenario">
+            <p>Бюджет <strong>1 000 ₽</strong></p>
+            <div class="bar" aria-hidden="true"></div>
+            <p class="balance">Останется 500 ₽</p>
+          </div>
+          <div class="scenario">
+            <p>Бюджет <strong>450 ₽</strong></p>
+            <div class="bar short" aria-hidden="true"></div>
+            <p class="deficit">Не хватит 50 ₽</p>
+          </div>
+          <div class="scale" aria-hidden="true">
+            <span>0</span><span>250</span><span>500</span><span>750</span><span>1 000</span>
+          </div>
+        </div>
+      </figure>
+    </section>
+
+    <section class="wrap roles" id="roles">
+      <p class="label"><span>02</span> Профессии</p>
+      <h2>От идеи до запуска</h2>
+      <ol>
+        <li><strong>Менеджер продукта</strong>Опишем проблему покупателя и предложим решение.</li>
+        <li><strong>Бизнес-аналитик</strong>Сформулируем правила расчёта на примерах.</li>
+        <li><strong>Дизайнер</strong>Нарисуем макет калькулятора.</li>
+        <li><strong>Фронтенд-разработчик</strong>Соберём работающий калькулятор в браузере.</li>
+        <li><strong>Тестировщик</strong>Проверим расчёты и опишем ошибки.</li>
+        <li><strong>DevOps-инженер</strong>Опубликуем приложение и поделимся ссылкой.</li>
+      </ol>
+    </section>
+
+    <section id="start">
+      <div class="wrap">
+        <p class="label"><span>03</span> Первый урок</p>
+        <h2>Как рождается идея продукта?</h2>
+        <p class="summary">В роли менеджера продукта выясним, кому нужен калькулятор и какую задачу он поможет решить до оплаты покупок.</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
