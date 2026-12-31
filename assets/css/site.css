@@ -1,0 +1,165 @@
+/* CMU Serif · Fontsource 6.0.1 · SIL OFL (../fonts/LICENSE) */
+@font-face {
+  font-family: "CMU Serif";
+  src: url("../fonts/cmu-serif-latin-500-normal.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "CMU Serif";
+  src: url("../fonts/cmu-serif-cyrillic-500-normal.woff2") format("woff2");
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+  font-display: swap;
+}
+@font-face {
+  font-family: "CMU Serif";
+  src: url("../fonts/cmu-serif-latin-500-italic.woff2") format("woff2");
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "CMU Serif";
+  src: url("../fonts/cmu-serif-cyrillic-500-italic.woff2") format("woff2");
+  font-style: italic;
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+  font-display: swap;
+}
+@font-face {
+  font-family: "CMU Serif";
+  src: url("../fonts/cmu-serif-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "CMU Serif";
+  src: url("../fonts/cmu-serif-cyrillic-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+  font-display: swap;
+}
+
+* { box-sizing: border-box; }
+html { background: white; color: black; }
+body {
+  width: min(90%, 37em);
+  margin: 0 auto;
+  font: 18px/1.35 "CMU Serif", "Times New Roman", serif;
+}
+a { color: inherit; text-underline-offset: .15em; text-decoration-thickness: 1px; }
+a:hover, summary:hover { text-decoration-thickness: 2px; }
+nav, footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-block: 1.15em;
+  font-size: .9em;
+}
+nav a, footer a { text-decoration: none; }
+nav a:hover, footer a:hover { text-decoration: underline; }
+main { margin: 2em 0; counter-reset: section equation; }
+h1 {
+  margin: 0;
+  text-align: center;
+  font-size: 2em;
+  font-weight: normal;
+  line-height: 1.15;
+}
+.subtitle { margin: .75em 0 1.4em; text-align: center; font-size: 1.15em; }
+.abstract { margin-inline: 2.5em; font-size: .9em; line-height: 1.3; }
+.abstract > strong { display: block; text-align: center; margin-bottom: .45em; }
+
+section {
+  margin-top: 1.55em;
+  scroll-margin-top: 1.5em;
+  counter-increment: section;
+  counter-reset: subsection;
+}
+h2, h3 {
+  display: flex;
+  gap: .9em;
+  font-size: 1.38em;
+  line-height: 1.17;
+  margin: 0 0 .58em;
+}
+h2::before, h3::before { flex: none; white-space: nowrap; }
+h2::before { content: counter(section); }
+h3 { font-size: 1.15em; margin-top: 1.25em; counter-increment: subsection; }
+h3::before { content: counter(section) "." counter(subsection); }
+
+p { margin: 0; text-indent: 1.5em; text-align: justify; hyphens: auto; }
+li { text-wrap: pretty; }
+ol, ul { margin-block: .7em; padding-left: 2em; }
+li + li { margin-top: .25em; }
+
+table {
+  border-collapse: collapse;
+  min-width: min(22em, 100%);
+  max-width: 100%;
+  margin: 1.2em auto;
+  border-block: 1.5px solid;
+  font-size: .95em;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+caption, figcaption { text-align: center; text-wrap: balance; }
+caption { padding-bottom: .45em; }
+thead { border-bottom: 1px solid; }
+tfoot { border-top: 1px solid; }
+th, td { padding: .2em .8em; font-weight: normal; text-align: right; }
+th:first-child { text-align: left; }
+
+/* Сравнение бюджетов с фиксированной стоимостью корзины. */
+figure { margin: 1.5em 0; font-size: .95em; }
+.plot {
+  display: grid;
+  grid-template-columns: max-content 1fr max-content;
+  gap: .55em 1.35em;
+  align-items: center;
+  margin: 0 auto .8em;
+  max-width: 35em;
+  font-size: .95em;
+}
+.plot > span:first-child, .plot > span:nth-child(4) { text-align: right; }
+.bar {
+  height: .85em;
+  background: repeating-linear-gradient(135deg, transparent 0 3px, #999 3px 4px);
+  border: 1px solid;
+}
+.short { width: 45%; }
+.scale {
+  grid-column: 2;
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  padding-top: .45em;
+  border-top: 1px solid;
+  font-size: .86em;
+}
+.scale span { width: 0; display: flex; justify-content: center; }
+.scale span::before { position: absolute; top: 0; height: .3em; border-left: 1px solid; content: ""; }
+.scale::before { content: ""; position: absolute; bottom: 100%; left: 50%; height: 5.1em; border-left: 1px dashed; }
+
+@media (max-width: 740px) {
+  body { font-size: 17px; }
+  main { margin: 1.5em 0; }
+  .abstract { margin-inline: 1em; }
+  h2, h3 { gap: .55em; hyphens: auto; overflow-wrap: anywhere; }
+  th, td { padding-inline: .35em; }
+}
+@media (max-width: 540px) {
+  nav, footer { font-size: .85em; }
+  p { text-align: start; hyphens: manual; text-wrap: pretty; }
+  h1 { font-size: clamp(26px, 8vw, 34px); }
+  h2 { font-size: 1.24em; }
+  .abstract { margin-inline: 0; }
+  table { width: 100%; font-size: clamp(12px, 3.65vw, 16px); }
+  th, td { padding-inline: 2px; }
+  .plot { font-size: clamp(12px, 3.5vw, 16px); }
+  .scale span:nth-child(even) { display: none; }
+}
+@media print {
+  nav, footer { display: none; }
+  body { width: auto; font-size: 11pt; }
+  main { margin: 0; }
+  h2, h3 { break-after: avoid; }
+  table, figure, blockquote, .equation, li { break-inside: avoid; }
+}
