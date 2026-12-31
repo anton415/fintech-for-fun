@@ -14,10 +14,21 @@ math { font-size: 1.1em; }
   transform: translateY(-50%);
 }
 
-.example { margin: 1em 0; }
-.example summary { cursor: pointer; font-style: italic; text-decoration: underline; text-underline-offset: .15em; }
-.example p { margin: .5em 1.5em 0; }
+.example { margin: 1.1em 0 1em; font-size: 1em; }
+.example summary {
+  cursor: pointer;
+  text-align: center;
+  text-wrap: balance;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+.example-content {
+  margin-top: .45em;
+  border-block: 1px solid;
+  padding-block: .62em;
+}
+.example-content > :last-child { margin-bottom: 0; }
 
 @media (max-width: 740px) {
-  blockquote, .example p { margin-inline: 1em; }
+  blockquote { margin-inline: 1em; }
 }
