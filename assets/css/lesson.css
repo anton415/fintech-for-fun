@@ -1,0 +1,23 @@
+code { font: .9em "Courier New", monospace; white-space: nowrap; }
+section strong { font-style: italic; font-weight: normal; }
+blockquote { margin: .8em 2em; font-size: .95em; }
+.card-label { margin-top: .8em; font-style: italic; }
+.card-label + blockquote { margin-top: .35em; }
+
+.equation { position: relative; margin-block: .8em; counter-increment: equation; }
+math { font-size: 1.1em; }
+.equation::after {
+  content: "(" counter(equation) ")";
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+}
+
+.example { margin: 1em 0; }
+.example summary { cursor: pointer; font-style: italic; text-decoration: underline; text-underline-offset: .15em; }
+.example p { margin: .5em 1.5em 0; }
+
+@media (max-width: 740px) {
+  blockquote, .example p { margin-inline: 1em; }
+}

@@ -4,104 +4,84 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Финтех как хобби — практический курс</title>
-  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="favicon.ico?v=2" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml" sizes="any">
+  <link rel="stylesheet" href="assets/css/site.css">
 </head>
-<body>
-  <header>
-    <div class="wrap topbar">
-      <div class="brand">
-        <img src="mark.svg" width="35" height="34" alt="">
-        Финтех как хобби
-      </div>
-      <nav aria-label="Разделы страницы">
-        <a href="#project">Проект</a>
-        <a href="#roles">Профессии</a>
-        <a href="#start">С чего начать</a>
-      </nav>
-    </div>
-  </header>
+<body id="top">
+  <nav aria-label="Разделы курса">
+    <a href="#project">Проект</a>
+    <a href="#roles">Профессии</a>
+    <a href="#start">С чего начать</a>
+  </nav>
 
   <main>
-    <section class="hero">
-      <div class="wrap intro">
-        <div>
-          <p class="label">Практический курс</p>
-          <h1>Финтех <br>как хобби</h1>
-          <p class="summary">Создадим калькулятор для покупок и попробуем себя в шести профессиях — от менеджера продукта до DevOps‑инженера.</p>
-          <a class="button" href="#project">
-            К учебному проекту
-            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-              <path d="M10 2v15m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8"/>
-            </svg>
-          </a>
-        </div>
-        <img src="finance.svg" width="640" height="480" alt="">
+    <header>
+      <h1>Финтех как хобби</h1>
+      <div class="subtitle">Практический курс</div>
+      <div class="abstract">
+        <strong>Аннотация</strong>
+        <p>На примере финансового калькулятора для покупок рассматриваются шесть этапов работы над приложением — от идеи до запуска. На каждом этапе участник курса пробует себя в новой профессии.</p>
+        <p>Работа над проектом начинается с урока «<a href="lessons/product-idea.html">Идея продукта</a>».</p>
       </div>
-    </section>
+    </header>
 
-    <section class="wrap project" id="project">
-      <div>
-        <p class="label"><span>01</span> Учебный проект</p>
-        <h2>Финансовый калькулятор для покупок</h2>
-        <p class="question">Хватит ли денег на всё, что лежит в корзине?</p>
-        <table aria-label="Пример корзины">
-          <thead>
-            <tr><th scope="col">Покупка</th><th scope="col">Цена</th></tr>
-          </thead>
-          <tbody>
-            <tr><th scope="row">Хлеб</th><td>80 ₽</td></tr>
-            <tr><th scope="row">Молоко</th><td>120 ₽</td></tr>
-            <tr><th scope="row">Сыр</th><td>300 ₽</td></tr>
-          </tbody>
-          <tfoot>
-            <tr><th scope="row">Итого</th><td>500 ₽</td></tr>
-          </tfoot>
-        </table>
-      </div>
-
+    <section id="project">
+      <h2>Финансовый калькулятор для покупок</h2>
+      <p>Хватит ли денег на всё, что лежит в корзине? Чтобы ответить на этот вопрос до оплаты, покупатель сравнивает стоимость выбранных товаров с бюджетом.</p>
+      <table>
+        <caption>Таблица 1. Состав и стоимость корзины</caption>
+        <thead>
+          <tr><th scope="col">Покупка</th><th scope="col">Цена</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Хлеб</th><td>80&nbsp;₽</td></tr>
+          <tr><th scope="row">Молоко</th><td>120&nbsp;₽</td></tr>
+          <tr><th scope="row">Сыр</th><td>300&nbsp;₽</td></tr>
+        </tbody>
+        <tfoot>
+          <tr><th scope="row">Итого</th><td>500&nbsp;₽</td></tr>
+        </tfoot>
+      </table>
+      <p>Для одной и той же корзины возможны разные решения. При бюджете 1&nbsp;000&nbsp;₽ можно купить все три продукта. При бюджете 450&nbsp;₽ придётся сократить расходы как минимум на 50&nbsp;₽.</p>
       <figure>
-        <figcaption>Сравнение бюджетов</figcaption>
-        <p class="legend">Стоимость корзины — 500 ₽</p>
         <div class="plot">
-          <div class="scenario">
-            <p>Бюджет <strong>1 000 ₽</strong></p>
-            <div class="bar" aria-hidden="true"></div>
-            <p class="balance">Останется 500 ₽</p>
-          </div>
-          <div class="scenario">
-            <p>Бюджет <strong>450 ₽</strong></p>
-            <div class="bar short" aria-hidden="true"></div>
-            <p class="deficit">Не хватит 50 ₽</p>
-          </div>
+          <span>1&nbsp;000&nbsp;₽</span>
+          <span class="bar" aria-hidden="true"></span>
+          <span>Останется 500&nbsp;₽</span>
+          <span>450&nbsp;₽</span>
+          <span class="bar short" aria-hidden="true"></span>
+          <span>Не хватит 50&nbsp;₽</span>
           <div class="scale" aria-hidden="true">
-            <span>0</span><span>250</span><span>500</span><span>750</span><span>1 000</span>
+            <span>0</span><span>250</span><span>500</span><span>750</span><span>1&nbsp;000</span>
           </div>
         </div>
+        <figcaption>Рис. 1. Сравнение бюджетов. Пунктиром отмечена стоимость корзины (500&nbsp;₽).</figcaption>
       </figure>
     </section>
 
-    <section class="wrap roles" id="roles">
-      <p class="label"><span>02</span> Профессии</p>
-      <h2>От идеи до запуска</h2>
+    <section id="roles">
+      <h2>Профессии в проекте</h2>
+      <p>На каждом этапе один специалист передаёт результат работы следующему. Например, описание идеи помогает бизнес-аналитику сформулировать правила расчёта, а дизайнеру — определить, какие данные вывести на экран.</p>
       <ol>
-        <li><strong>Менеджер продукта</strong>Опишем проблему покупателя и предложим решение.</li>
-        <li><strong>Бизнес-аналитик</strong>Сформулируем правила расчёта на примерах.</li>
-        <li><strong>Дизайнер</strong>Нарисуем макет калькулятора.</li>
-        <li><strong>Фронтенд-разработчик</strong>Соберём работающий калькулятор в браузере.</li>
-        <li><strong>Тестировщик</strong>Проверим расчёты и опишем ошибки.</li>
-        <li><strong>DevOps-инженер</strong>Опубликуем приложение и поделимся ссылкой.</li>
+        <li><em>Менеджер продукта</em> описывает проблему покупателя и предлагает решение.</li>
+        <li><em>Бизнес-аналитик</em> формулирует правила расчёта и подбирает примеры.</li>
+        <li><em>Дизайнер</em> готовит макет калькулятора.</li>
+        <li><em>Фронтенд-разработчик</em> создаёт калькулятор, который работает в браузере.</li>
+        <li><em>Тестировщик</em> проверяет расчёты и описывает ошибки.</li>
+        <li><em>DevOps-инженер</em> публикует приложение и передаёт ссылку на него.</li>
       </ol>
     </section>
 
     <section id="start">
-      <div class="wrap">
-        <p class="label"><span>03</span> Первый урок</p>
-        <h2>Как рождается идея продукта?</h2>
-        <p class="summary">В роли менеджера продукта выясним, кому нужен калькулятор и какую задачу он поможет решить до оплаты покупок.</p>
-      </div>
+      <h2>Начало работы</h2>
+      <p>В роли менеджера продукта предстоит определить, кому нужен калькулятор, какую проблему он решает и как проверить его пользу до разработки. Результат работы — краткое описание идеи для бизнес-аналитика. Для выполнения задания достаточно текстового редактора.</p>
     </section>
   </main>
+
+  <footer>
+    <a href="#top">Наверх ↑</a>
+    <a href="lessons/product-idea.html">Идея продукта →</a>
+  </footer>
 </body>
 </html>

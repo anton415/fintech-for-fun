@@ -1,4 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="7" fill="#164fee"/>
-  <path fill="white" d="M4 18 10 15V25L4 28ZM12 13 18 10V25L12 28ZM20 8 26 5V25L20 28Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <title>Финтех как хобби</title>
+  <style>
+    rect { fill: white; }
+    path { fill: black; }
+    @media (prefers-color-scheme: dark) {
+      rect { fill: #171717; }
+      path { fill: white; }
+    }
+  </style>
+  <rect width="32" height="32" rx="5"/>
+  <path fill-rule="evenodd" d="M16 6C7 6 2 10 2 16s5 10 14 10 14-4 14-10S25 6 16 6Z
+    M16 8C9 8 7 11 7 16s2 8 9 8 9-3 9-8S23 8 16 8Z"/>
+  <path d="M9 1h14v2h-2c-2 0-3 .5-3 2v22c0 1.5 1 2 3 2h2v2H9v-2h2c2 0 3-.5 3-2V5c0-1.5-1-2-3-2H9Z"/>
 </svg>
