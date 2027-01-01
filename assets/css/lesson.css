@@ -28,7 +28,21 @@ math { font-size: 1.1em; }
   padding-block: .62em;
 }
 .example-content > :last-child { margin-bottom: 0; }
+.sketch {
+  display: block;
+  width: min(100%, 22em);
+  height: auto;
+  margin: 0 auto .6em;
+}
 
 @media (max-width: 740px) {
   blockquote { margin-inline: 1em; }
+}
+@media (max-width: 400px) {
+  footer { flex-wrap: wrap; row-gap: .8em; }
+  footer a:nth-child(2):not(:last-child) {
+    order: 1;
+    flex-basis: 100%;
+    text-align: center;
+  }
 }
