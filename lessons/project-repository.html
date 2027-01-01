@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Репозиторий проекта — Финтех как хобби</title>
+  <link rel="icon" href="../favicon.ico?v=2" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="../favicon.svg?v=2" type="image/svg+xml" sizes="any">
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <link rel="stylesheet" href="../assets/css/lesson.css?v=3">
+  <style>
+    #materials { font-size: .9em; }
+    .example pre { font-size: .9em; }
+    .command {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75em;
+      margin-block: .7em;
+      padding-block: .25em;
+      border-block: 1px solid;
+      break-inside: avoid;
+    }
+    .command code {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.4;
+      user-select: all;
+    }
+    .command button {
+      flex: none;
+      min-width: 6.4em;
+      padding: .6em .2em;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      font-size: .86em;
+      text-decoration: underline;
+      text-underline-offset: .15em;
+      cursor: pointer;
+    }
+    .command button:hover { text-decoration-thickness: .14em; }
+    @media (max-width: 380px) {
+      .command { gap: .4em; }
+      .command code { font-size: .84em; }
+      .command button { min-width: 6.1em; font-size: .8em; }
+    }
+    @media print {
+      .command { padding-block: .55em; }
+      .command button { display: none; }
+    }
+    #sources li::marker { content: "[" counter(list-item) "] "; }
+    #sources li:target::marker { font-weight: bold; }
+    #sources li:target a { text-decoration-thickness: .14em; }
+  </style>
+</head>
+<body id="top">
+  <nav aria-label="Навигация по уроку">
+    <a href="../index.html">← К курсу</a>
+    <a href="#task">Задание</a>
+  </nav>
+
+  <main>
+    <header>
+      <h1>Репозиторий проекта</h1>
+      <div class="subtitle">Разработчик</div>
+      <div class="abstract">
+        <strong>Аннотация</strong>
+        <p>На примере документов калькулятора рассмотрим, как разработчик сохраняет историю изменений проекта и передаёт результаты работы команде.</p>
+        <p><em>Результат работы</em> — собственный репозиторий калькулятора на GitHub и рабочая копия проекта на компьютере. Из файла <code>README.md</code> открываются описание идеи, требования и макет.</p>
+      </div>
+    </header>
+
+    <section id="problem">
+      <h2>Постановка задачи</h2>
+      <p>К началу разработки менеджер продукта подготовил описание идеи калькулятора, бизнес-аналитик сформулировал требования, а дизайнер нарисовал макет. Для работы понадобятся документы предыдущих этапов. Их образцы можно скачать из таблицы&nbsp;1.</p>
+      <table id="materials">
+        <caption><em>Таблица 1.</em> Материалы для разработки калькулятора</caption>
+        <thead>
+          <tr><th scope="col">Материал</th><th scope="col">Файл для скачивания</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Идея продукта</th><td><a href="../assets/downloads/product-idea.txt" download><code>product-idea.txt</code></a></td></tr>
+          <tr><th scope="row">Правила расчёта</th><td><a href="../assets/downloads/requirements.txt" download><code>requirements.txt</code></a></td></tr>
+          <tr><th scope="row">Макет калькулятора</th><td><a href="../assets/downloads/calculator-mockup.pdf" download><code>calculator-mockup.pdf</code></a></td></tr>
+        </tbody>
+      </table>
+      <p>В требованиях и на третьем эскизе есть сообщение «Денег хватит ровно». Предположим, команда решила изменить его формулировку. Бизнес-аналитик прислал новую редакцию требований, а дизайнер обновил макет на следующий день. Как через месяц установить, какие версии двух документов соответствуют друг другу?</p>
+      <p>Задача разработчика — собрать документы в одном месте и зафиксировать, с какими версиями файлов команда начинает разработку. Тогда при каждом согласованном изменении можно будет сохранить новую версию проекта и при необходимости сравнить её с исходной.</p>
+    </section>
+
+    <section id="git">
+      <h2>Система контроля версий</h2>
+      <p><strong>Система контроля версий</strong> хранит историю изменений файлов. С её помощью можно выяснить, когда и кем изменён текст требования, сравнить две редакции и восстановить прежнюю. Для работы над калькулятором команда использует систему контроля версий Git.</p>
+      <p>Хранилище версий проекта называется <strong>репозиторием</strong>. На компьютере разработчика Git хранит историю в служебной папке <code>.git</code>. Рядом с ней находятся файлы и папки проекта, с которыми работает разработчик. Они образуют <strong>рабочую копию</strong>&nbsp;<a href="#ref-git">[1]</a>.</p>
+      <p>Пока дизайнер готовит новый макет, разработчик сохраняет полученный от аналитика файл <code>requirements.txt</code> в рабочей копии. В редакторе уже виден новый текст. Если в этот момент открыть последнюю версию проекта в истории Git, в ней останется прежняя формулировка.</p>
+      <p>Получив макет, разработчик выбирает оба изменения. Git запоминает выбранные версии файлов в <strong>индексе</strong>. По содержимому индекса можно заранее проверить, что именно войдёт в следующую запись истории&nbsp;<a href="#ref-git">[1]</a>.</p>
+      <p>Когда разработчик фиксирует подготовленные изменения, в истории появляется <strong>коммит</strong>. Он хранит снимок состояния проекта, сведения об авторе, время и описание изменения. У каждого коммита есть свой <strong>идентификатор</strong> — последовательность цифр и букв, по которой можно найти именно эту запись&nbsp;<a href="#ref-commits">[2]</a>. В данном случае в одном снимке окажутся согласованные версии требований и макета.</p>
+    </section>
+
+    <section id="github">
+      <h2>Удалённый репозиторий</h2>
+      <p>Репозиторий на компьютере разработчика называют <strong>локальным</strong>. Чтобы у команды был общий доступ к документам и истории проекта, разработчик размещает ещё один экземпляр репозитория на сервере. Для разработчика это <strong>удалённый репозиторий</strong>.</p>
+      <p>Разместить репозиторий Git можно, например, на GitHub, GitLab или Bitbucket. Для калькулятора команда выбрала GitHub. Если репозиторий открыт для всех, любой читатель курса может изучить документы проекта и историю изменений.</p>
+      <p>В 2026&nbsp;году Stack Overflow спросил разработчиков, какими площадками они активно или регулярно пользовались за последний год для работы с техническими материалами и решения технических задач. На вопрос ответил 10&#8239;741 человек. Публичные проекты на GitHub отметили 69,5&nbsp;% ответивших&nbsp;<a href="#ref-platforms">[3]</a>.</p>
+      <p>Чтобы создать коммит, разработчику достаточно локального репозитория. Подключение к GitHub понадобится для отправки коммита. До этого момента дизайнер, открывший требования на GitHub, увидит прежний текст.</p>
+    </section>
+
+    <section id="tools">
+      <h2>Выбор и настройка инструментов</h2>
+      <p>Для работы с файлами подходит привычный текстовый редактор или среда разработки. Если опыта ещё нет, можно начать с Visual Studio Code (VS Code). В 2026&nbsp;году Stack Overflow опросил разработчиков о том, какими редакторами и средами разработки они регулярно пользовались за последний год. Из 13&#8239;193 ответивших на этот вопрос 70,9&nbsp;% отметили VS Code&nbsp;<a href="#ref-editors">[4]</a>.</p>
+      <p>Операции Git можно выполнять в редакторе, в отдельной программе для работы с Git или в терминале. В задании приведены команды для терминала. Каждое действие достаточно выполнить один раз любым из этих способов.</p>
+      <p>До начала работы разработчик проверяет, что выбранная программа распознаёт Git. В терминале для этого запрашивают номер версии Git.</p>
+      <div class="command"><code>git --version</code></div>
+      <p>Если Git установлен и доступен, на экране появится номер версии. Затем разработчик проверяет имя и адрес электронной почты в настройках Git&nbsp;<a href="#ref-setup">[5]</a>. Эти данные будут указаны в коммитах как сведения об авторе.</p>
+      <p>Для проверки доступа к GitHub разработчик входит в свою учётную запись и сверяет имя пользователя на странице профиля. Порядок работы с Git в интерфейсе VS Code описан в руководстве редактора&nbsp;<a href="#ref-vscode">[6]</a>.</p>
+    </section>
+
+    <section id="task">
+      <h2>Практическое задание</h2>
+      <p>Задача разработчика — подготовить репозиторий, в котором любой участник команды сможет найти документы калькулятора по ссылкам с главной страницы проекта.</p>
+
+      <h3>Создание репозитория</h3>
+      <p>Разработчик создаёт в своей учётной записи на GitHub репозиторий с именем <code>calculator</code>. При создании он добавляет файл <code>README.md</code>&nbsp;<a href="#ref-quickstart">[7]</a>. В нём будет храниться описание проекта, которое GitHub показывает на главной странице репозитория.</p>
+      <p>Разработчик сверяет имя владельца и название проекта. В списке файлов уже есть <code>README.md</code>, а в истории — первый коммит с этим файлом.</p>
+
+      <h3>Рабочая копия</h3>
+      <p><strong>Клонирование</strong> — создание на компьютере копии репозитория вместе с историей проекта&nbsp;<a href="#ref-clone">[8]</a>. Для клонирования нужен адрес собственного репозитория калькулятора на GitHub.</p>
+      <p>В терминале разработчик вводит команду в два приёма. Сначала он вставляет её начало вместе с пробелом в конце.</p>
+      <div class="command"><code>git clone </code></div>
+      <p>Затем разработчик копирует на GitHub адрес своего репозитория для клонирования, вставляет его после пробела и нажимает <kbd>Enter</kbd>.</p>
+      <p>На компьютере появляется папка <code>calculator</code>. Это <strong>корневая папка проекта</strong> — папка верхнего уровня, внутри которой находятся все файлы и вложенные папки проекта. Файл <code>README.md</code> лежит прямо в ней, поэтому о нём говорят, что он находится <strong>в корне проекта</strong>.</p>
+      <p>Разработчик открывает в редакторе папку <code>calculator</code> и сверяет текст <code>README.md</code> с текстом на GitHub. После клонирования они совпадают. Если разработчик работает в терминале, все дальнейшие команды он выполняет из корневой папки проекта.</p>
+
+      <h3>Документы проекта</h3>
+      <p>В корне проекта рядом с <code>README.md</code> разработчик создаёт папку <code>docs</code>. В неё он помещает материалы предыдущих этапов или файлы из <a href="#materials">таблицы&nbsp;1</a>. Собственные эскизы можно оставить в формате PNG или JPEG.</p>
+      <p>Разработчик открывает файлы из <code>docs</code> и проверяет, что в них есть описание идеи, требования и все три состояния экрана. Теперь путь к требованиям от корня проекта имеет вид <code>docs/requirements.txt</code>.</p>
+
+      <h3>Описание проекта</h3>
+      <p>По первым двум предложениям в <code>README.md</code> должно быть понятно, кому нужен калькулятор и как он помогает с покупками. Чтобы составить описание, разработчик выбирает из документов сведения о задаче покупателя и о результате расчёта.</p>
+      <ol>
+        <li>В файле <code>product-idea.txt</code> разработчик находит затруднение покупателя. В примере покупатель хочет ещё до кассы узнать, хватит ли денег на всё в корзине. Из этого наблюдения получается первое предложение о назначении калькулятора.</li>
+        <li>В файле <code>requirements.txt</code> разработчик находит действие покупателя и ответ калькулятора. Покупатель меняет состав корзины, а калькулятор пересчитывает её стоимость и сравнивает с бюджетом. Во втором предложении разработчик указывает, что при этом узнаёт покупатель.</li>
+      </ol>
+      <p>Под описанием разработчик размещает ссылки на идею, требования и макет. Подробные правила расчёта остаются в требованиях, а расположение элементов экрана можно посмотреть на эскизах. Если эскизы хранятся отдельно, каждому файлу нужна своя ссылка.</p>
+      <p>Для оформления текста в файле с расширением <code>.md</code> используется разметка Markdown. Текст ссылки заключают в квадратные скобки, а сразу за ним в круглых скобках указывают путь к файлу. Например, запись <code>[Требования]<wbr>(docs/requirements.txt)</code> на GitHub превратится в ссылку «Требования»&nbsp;<a href="#ref-readme">[9]</a>.</p>
+      <p>Путь <code>docs/requirements.txt</code> называют <strong>относительным</strong>. Отсчёт начинается в папке, где лежит <code>README.md</code>. Чтобы найти файл, достаточно открыть в ней папку <code>docs</code>, а затем файл <code>requirements.txt</code>. Такой путь останется верным и на другом компьютере, если сохранить расположение файлов внутри проекта.</p>
+      <p>Разработчик сохраняет <code>README.md</code> и запрашивает в Git список изменений. Параметр <code>-uall</code> позволяет увидеть каждый новый файл во вложенных папках.</p>
+      <div class="command"><code>git status -uall</code></div>
+      <p>В списке видны изменённый <code>README.md</code> и новые файлы в папке <code>docs</code>. На GitHub пока отображается исходный текст.</p>
+
+      <h3>Коммит</h3>
+      <p>Разработчик сравнивает новую редакцию <code>README.md</code> с исходной и проверяет, что в папке <code>docs</code> только нужные файлы. Чтобы описание проекта и документы попали в один коммит, он добавляет их в индекс вместе.</p>
+      <div class="command"><code>git add README.md docs/</code></div>
+      <p>В индекс попадает содержимое файлов на момент выбора&nbsp;<a href="#ref-staging">[10]</a>. Если после этого разработчик исправил ссылку и сохранил <code>README.md</code>, файл нужно добавить в индекс повторно. Перед коммитом разработчик просматривает подготовленные изменения в описании проекта.</p>
+      <div class="command"><code>git diff --staged README.md</code></div>
+      <p>Убедившись, что в списке изменений видна последняя правка, разработчик создаёт коммит. После параметра <code>-m</code> он указывает в кавычках краткое описание изменения.</p>
+      <div class="command"><code>git commit -m "Добавлены документы калькулятора"</code></div>
+      <p>Чтобы проверить результат, разработчик открывает последнюю запись в локальной истории и список изменённых файлов.</p>
+      <div class="command"><code>git log -1 --stat</code></div>
+      <p>В записи «Добавлены документы калькулятора» разработчик находит идентификатор коммита и сверяет список файлов с содержимым папки проекта. Затем проверяет состояние рабочей копии.</p>
+      <div class="command"><code>git status</code></div>
+      <p>Если все изменения вошли в коммит и с тех пор файлы не менялись, список изменений пуст.</p>
+
+      <h3 id="push">Отправка на GitHub</h3>
+      <p>Разработчик открывает историю проекта на GitHub. Пока в ней есть только первый коммит с файлом <code>README.md</code>. Чтобы передать изменения команде, разработчик отправляет новый коммит в удалённый репозиторий&nbsp;<a href="#ref-push">[11]</a>.</p>
+      <div class="command"><code>git push</code></div>
+      <p>Если программа запрашивает доступ к GitHub, разработчик входит в свою учётную запись.</p>
+      <p>После обновления страницы разработчик находит на GitHub коммит «Добавлены документы калькулятора» и сравнивает его идентификатор с локальным. Если на странице показаны только первые символы идентификатора, их можно сверить с началом полной записи.</p>
+
+      <details class="example">
+        <summary><em>Пример 1.</em> Структура проекта и содержание файла <code>README.md</code></summary>
+        <pre>calculator/
+├── README.md
+└── docs/
+    ├── product-idea.txt
+    ├── requirements.txt
+    └── calculator-mockup.pdf</pre>
+        <div class="example-content">
+          <p># Калькулятор покупок</p>
+          <p>Калькулятор помогает покупателю ещё до кассы узнать, хватит ли денег на покупки. После добавления или удаления товара он сравнивает стоимость корзины с бюджетом и показывает, сколько денег останется или сколько не хватает.</p>
+          <p>[Идея продукта](docs/product-idea.txt)</p>
+          <p>[Правила расчёта](docs/requirements.txt)</p>
+          <p>[Макет в трёх состояниях](docs/calculator-mockup.pdf)</p>
+        </div>
+      </details>
+      <p>На главной странице <a href="https://github.com/fintech-for-fun/calculator" target="_blank" rel="noopener noreferrer">репозитория калькулятора</a> видна текущая версия проекта. В <a href="https://github.com/fintech-for-fun/calculator/commit/2dee6cf85f021e1cc13183028ee5e2639f69cdfa" target="_blank" rel="noopener noreferrer">коммите <code>2dee6cf</code></a> можно посмотреть, какие документы разработчик добавил на этом этапе и как изменил <code>README.md</code>.</p>
+    </section>
+
+    <section id="check">
+      <h2>Проверка результата</h2>
+      <p>Разработчик проверяет результат работы по трём признакам.</p>
+      <ul>
+        <li>Идентификатор коммита с документами на GitHub совпадает с идентификатором этого коммита в локальной истории.</li>
+        <li>На главной странице репозитория видно описание калькулятора. По ссылкам из <code>README.md</code> открываются идея продукта, требования и все три состояния макета.</li>
+        <li>В рабочей копии нет незафиксированных изменений. В индексе нет изменений, ожидающих коммита.</li>
+      </ul>
+
+      <h3>Вопросы для самопроверки</h3>
+      <ol>
+        <li>Чем сохранение файла в редакторе отличается от создания коммита в Git?</li>
+        <li>Разработчик добавил <code>README.md</code> в индекс, затем исправил опечатку и сохранил файл. Какая версия попадёт в коммит, если сразу выполнить <code>git commit</code>? Почему?</li>
+        <li>Разработчик создал коммит без подключения к сети. В какой момент этот коммит станет доступен другим участникам проекта на GitHub?</li>
+      </ol>
+    </section>
+
+    <section id="development">
+      <h2>Подготовка к разработке</h2>
+      <p>В следующем уроке разработчик откроет в редакторе корневую папку <code>calculator</code>. В ней рядом с <code>README.md</code> находится папка <code>docs</code>. По макету разработчик расположит элементы на странице калькулятора, а по требованиям проверит расчёты и сообщения покупателю.</p>
+    </section>
+
+    <section id="sources">
+      <h2>Источники</h2>
+      <ol>
+        <li id="ref-git">Chacon S., Straub B. <cite>Pro Git</cite>. 2-е изд. Разд. 1.3. <a href="https://git-scm.com/book/ru/v2/Введение-Что-такое-Git%3F" target="_blank" rel="noopener noreferrer">Что такое Git?</a></li>
+        <li id="ref-commits">GitHub. <a href="https://docs.github.com/ru/pull-requests/reference/commits" target="_blank" rel="noopener noreferrer">Коммиты</a> // Документация GitHub.</li>
+        <li id="ref-platforms">Stack Overflow. <a href="https://survey.stackoverflow.co/2026/community/data/comm-plat" target="_blank" rel="noopener noreferrer" lang="en">Community platforms</a> // <cite lang="en">Developer Survey 2026</cite>.</li>
+        <li id="ref-editors">Stack Overflow. <a href="https://survey.stackoverflow.co/2026/technology/data/dev-ide" target="_blank" rel="noopener noreferrer" lang="en">Dev IDEs</a> // <cite lang="en">Developer Survey 2026</cite>.</li>
+        <li id="ref-setup">GitHub. <a href="https://docs.github.com/ru/get-started/git-basics/set-up-git" target="_blank" rel="noopener noreferrer">Настройка Git</a> // Документация GitHub.</li>
+        <li id="ref-vscode" lang="en">Microsoft. <a href="https://code.visualstudio.com/docs/sourcecontrol/quickstart" target="_blank" rel="noopener noreferrer">Quickstart: Use source control in VS Code</a> // Visual Studio Code Documentation.</li>
+        <li id="ref-quickstart">GitHub. <a href="https://docs.github.com/ru/repositories/creating-and-managing-repositories/quickstart-for-repositories" target="_blank" rel="noopener noreferrer">Краткое руководство по репозиториям</a> // Документация GitHub.</li>
+        <li id="ref-clone">GitHub. <a href="https://docs.github.com/ru/repositories/creating-and-managing-repositories/cloning-a-repository" target="_blank" rel="noopener noreferrer">Клонирование репозитория</a> // Документация GitHub.</li>
+        <li id="ref-readme">GitHub. <a href="https://docs.github.com/ru/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes" target="_blank" rel="noopener noreferrer">Сведения о файле README репозитория</a> // Документация GitHub.</li>
+        <li id="ref-staging">Chacon S., Straub B. <cite>Pro Git</cite>. 2-е изд. Разд. 2.2. <a href="https://git-scm.com/book/ru/v2/Основы-Git-Запись-изменений-в-репозиторий" target="_blank" rel="noopener noreferrer">Запись изменений в репозиторий</a>.</li>
+        <li id="ref-push">GitHub. <a href="https://docs.github.com/ru/get-started/using-git/pushing-commits-to-a-remote-repository" target="_blank" rel="noopener noreferrer">Отправка фиксаций в удалённый репозиторий</a> // Документация GitHub.</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer>
+    <a href="calculator-mockup.html" rel="prev">← Макет калькулятора</a>
+    <a href="#top">Наверх ↑</a>
+  </footer>
+  <script>
+    for (const [index, block] of document.querySelectorAll('.command').entries()) {
+      const code = block.querySelector('code');
+      code.id = 'command-' + (index + 1);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = 'Копировать';
+      button.setAttribute('aria-describedby', code.id);
+      button.setAttribute('aria-live', 'polite');
+      let reset;
+      button.addEventListener('click', async () => {
+        clearTimeout(reset);
+        try {
+          await navigator.clipboard.writeText(code.textContent);
+          button.textContent = 'Скопировано';
+        } catch {
+          window.getSelection().selectAllChildren(code);
+          button.textContent = 'Выделено';
+        }
+        reset = setTimeout(() => { button.textContent = 'Копировать'; }, 2000);
+      });
+      block.append(button);
+    }
+  </script>
+</body>
+</html>
