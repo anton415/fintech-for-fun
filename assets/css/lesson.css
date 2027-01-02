@@ -28,6 +28,15 @@ math { font-size: 1.1em; }
   padding-block: .62em;
 }
 .example-content > :last-child { margin-bottom: 0; }
+
+/* Подсветка примеров и команд. В печатной версии весь текст остаётся чёрным. */
+@media screen {
+  .token.tag, .token.keyword, .token.title { color: #842345; }
+  .token.attr-name, .token.property, .token.parameter { color: #13557d; }
+  .token.attr-value, .token.string, .token.selector { color: #17613c; }
+  pre .token.function, .command .token.function:first-child, .token.number { color: #593799; }
+}
+
 .sketch {
   display: block;
   width: min(100%, 22em);

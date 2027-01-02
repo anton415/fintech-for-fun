@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Калькулятор в браузере — Финтех как хобби</title>
+  <link rel="icon" href="../favicon.ico?v=2" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="../favicon.svg?v=2" type="image/svg+xml" sizes="any">
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <link rel="stylesheet" href="../assets/css/lesson.css?v=4">
+  <script defer src="../assets/js/prism.min.js"></script>
+  <style>
+    .caption { text-align: center; text-wrap: balance; }
+    .screenshot {
+      display: block;
+      width: min(100%, 456px);
+      height: auto;
+      margin: 0 auto .6em;
+      border: 1px solid #999;
+    }
+    pre { margin: 0; font: inherit; text-align: left; }
+    pre code, .command code {
+      display: block;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-size: .85em;
+      line-height: 1.4;
+    }
+    .command {
+      margin-block: .7em;
+      padding-block: .35em;
+      border-block: 1px solid;
+      break-inside: avoid;
+    }
+    .copy {
+      display: block;
+      margin-left: auto;
+      padding: .3em 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      font-size: .86em;
+      text-decoration: underline;
+      text-underline-offset: .15em;
+      cursor: pointer;
+    }
+    .copy:hover { text-decoration-thickness: .14em; }
+    .command .copy { float: right; padding: 0 0 0 1em; }
+    .command code { overflow: hidden; }
+    th, td { vertical-align: top; }
+    #check tr > :last-child { text-align: left; }
+    #check tr > :nth-child(2) { white-space: nowrap; padding-inline: .65em; }
+    @media (max-width: 540px) {
+      table { font-size: .81em; }
+      th, td { padding: .3em .16em; }
+      pre code, .command code { font-size: .8em; }
+      .command .copy { float: none; padding-bottom: .3em; }
+    }
+    @media print {
+      .copy { display: none; }
+      .screenshot { max-width: 22em; }
+      .caption, summary { break-after: avoid; }
+    }
+  </style>
+</head>
+<body id="top">
+  <nav aria-label="Навигация по уроку">
+    <a href="../index.html">← К курсу</a>
+    <a href="#task">Задание</a>
+  </nav>
+
+  <main>
+    <header>
+      <h1>Калькулятор в браузере</h1>
+      <div class="subtitle">Разработчик</div>
+      <div class="abstract">
+        <strong>Аннотация</strong>
+        <p>На примере калькулятора покупок рассмотрим, как по макету и требованиям создать веб-страницу, которая реагирует на действия покупателя. Проследим путь цены товара от поля ввода до расчёта стоимости корзины.</p>
+        <p><em>Результат работы</em> — файл <code>index.html</code>, который можно открыть в браузере без сервера и базы данных. Тестировщик получит ссылку на репозиторий с проверенной версией калькулятора и сможет скачать ZIP-архив с программой и инструкцией запуска.</p>
+      </div>
+    </header>
+
+    <section id="problem">
+      <h2>Постановка задачи</h2>
+      <p>Разработчик открывает в редакторе свою рабочую копию проекта <code>calculator</code>. В корне уже есть файл <code>README.md</code> и папка <code>docs</code>. Расположение файлов можно сверить с <a href="https://github.com/fintech-for-fun/calculator/tree/2dee6cf85f021e1cc13183028ee5e2639f69cdfa" target="_blank" rel="noopener noreferrer">исходной версией проекта на GitHub</a>. Если рабочая копия ещё не подготовлена, работу начинают с урока «<a href="project-repository.html">Репозиторий проекта</a>».</p>
+      <p>По ссылкам из <code>README.md</code> разработчик открывает требования и макет. Согласно требованиям, в итог входят цены всех товаров в корзине. На втором эскизе видны три цены — 80, 120 и 250&nbsp;₽. Почему же стоимость корзины составляет всего 200&nbsp;₽?</p>
+      <figure>
+        <img class="sketch" src="../assets/images/calculator-without-cheese.webp" width="1122" height="1402" alt="Бюджет 450 ₽. В списке хлеб за 80 ₽ и молоко за 120 ₽. Ниже заполнены поля «Сыр» и «250 ₽». Под кнопкой «Добавить» видны итог 200 ₽ и сообщение «Останется 250 ₽».">
+        <figcaption>Рис.&nbsp;1. Корзина перед добавлением новой упаковки сыра</figcaption>
+      </figure>
+      <p>Покупатель взял хлеб и молоко. Он ещё выбирает сыр и может изменить цену в поле или вообще отказаться от покупки. Лишь после нажатия «Добавить» в списке появится третья строка. Тогда стоимость корзины вырастет до 450&nbsp;₽.</p>
+      <p>Задача разработчика — воспроизвести это поведение в браузере. Для проверки понадобятся и сам экран, и последовательность действий, которая приводит к состоянию на рис.&nbsp;1.</p>
+    </section>
+
+    <section id="page">
+      <h2>Устройство веб-страницы</h2>
+      <p>В строке «Хлеб» покупатель видит название, цену и кнопку «Убрать». По расположению кнопки понятно, к какому товару она относится. После нажатия строка исчезает, а под списком меняются итог и сообщение. В этом примере у разработчика три задачи.</p>
+      <ul>
+        <li>Описать состав страницы. На языке разметки <a href="https://developer.mozilla.org/ru/docs/Web/HTML" target="_blank" rel="noopener noreferrer"><strong>HTML</strong></a> разработчик обозначает список, строки списка и кнопки.</li>
+        <li>Задать внешний вид элементов. С помощью языка стилей <a href="https://developer.mozilla.org/ru/docs/Web/CSS" target="_blank" rel="noopener noreferrer"><strong>CSS</strong></a> разработчик располагает название, цену и кнопку в одной строке.</li>
+        <li>Описать действия программы. На языке программирования <a href="https://developer.mozilla.org/ru/docs/Web/JavaScript" target="_blank" rel="noopener noreferrer"><strong>JavaScript</strong></a> разработчик указывает, какой товар удалить и как пересчитать итог.</li>
+      </ul>
+      <p>Браузер умеет читать разметку, применять стили и выполнять программу. Для этого примера достаточно сохранить все три части в одном файле <code>index.html</code>. Список покупок будет храниться в памяти, пока открыта страница. При её обновлении программа начнёт работу заново.</p>
+    </section>
+
+    <section id="first-page">
+      <h2>Создание первой страницы</h2>
+      <p>В корне <code>calculator</code> рядом с <code>README.md</code> разработчик создаёт текстовый файл <code>index.html</code>. Сначала достаточно вывести на странице одно слово «Покупки». На этом примере можно проверить, как браузер читает файл и где показывает заголовок.</p>
+
+      <h3>Кодировка файла</h3>
+      <p>В редакторе разработчик видит буквы, цифры и знаки. На диске текст хранится в виде последовательности байтов. Байт — единица информации, которая может принимать одно из 256 значений. Правила, по которым символы записываются в виде байтов и по этим байтам восстанавливается текст, называют <strong>кодировкой</strong>.</p>
+      <p><strong>UTF-8</strong> — способ записи символов стандарта Unicode в виде байтов. В стандарте каждому символу присвоен номер. UTF-8 определяет, как записать этот номер с помощью одного или нескольких байтов. Например, в записи <code>80 ₽</code> четыре символа. Каждая цифра и пробел занимают по одному байту, а знак рубля — три байта. Всего для этой записи нужно шесть байтов.</p>
+      <p>Разработчик переносит в редактор разметку из примера&nbsp;1 и сохраняет файл в кодировке UTF-8. Редактор записывает текст в виде байтов. При открытии файла браузер восстанавливает из них текст. В статье MDN «<a href="https://developer.mozilla.org/ru/docs/Glossary/Character_encoding" target="_blank" rel="noopener noreferrer">Кодировка символов</a>» показано, как указать кодировку в самом документе HTML.</p>
+      <div class="example">
+        <div class="caption"><em>Пример 1.</em> Первая версия файла <code>index.html</code></div>
+        <div class="example-content">
+          <pre><code class="language-html">&lt;!doctype html&gt;
+&lt;html lang="ru"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport"
+        content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Калькулятор покупок&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Покупки&lt;/h1&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+        </div>
+      </div>
+      <figure>
+        <img class="screenshot" src="../assets/images/calculator-heading.webp" width="912" height="182" alt="В левом верхнем углу белой страницы виден заголовок «Покупки».">
+        <figcaption>Рис.&nbsp;2. Страница при первом открытии файла <code>index.html</code></figcaption>
+      </figure>
+
+      <h3>Структура документа</h3>
+      <p>Первая строка <a href="https://developer.mozilla.org/ru/docs/Glossary/Doctype" target="_blank" rel="noopener noreferrer"><code>&lt;!doctype html&gt;</code></a> указывает браузеру, что страницу следует отображать по современным правилам HTML. Далее начинается <a href="https://developer.mozilla.org/ru/docs/Web/HTML/Reference/Elements/html" target="_blank" rel="noopener noreferrer">корневой элемент <code>html</code></a>. Внутри него расположены две части документа.</p>
+      <ul>
+        <li>В <a href="https://developer.mozilla.org/ru/docs/Web/HTML/Reference/Elements/head" target="_blank" rel="noopener noreferrer"><code>head</code></a> собраны сведения о странице. В примере это кодировка, настройки отображения на телефоне и название документа.</li>
+        <li>В <a href="https://developer.mozilla.org/ru/docs/Web/HTML/Reference/Elements/body" target="_blank" rel="noopener noreferrer"><code>body</code></a> находится содержимое страницы. Сейчас здесь один заголовок. Позднее к нему добавятся поля ввода, список товаров и результат расчёта.</li>
+      </ul>
+      <p>Разметка состоит из элементов. Запись <code>&lt;h1&gt;</code> — открывающий <strong>тег</strong>, а <code>&lt;/h1&gt;</code> — закрывающий. Вместе с текстом «Покупки» между ними они образуют элемент <a href="https://developer.mozilla.org/ru/docs/Web/HTML/Reference/Elements/Heading_Elements" target="_blank" rel="noopener noreferrer">заголовка первого уровня</a>. В примере <code>h1</code> находится внутри <code>body</code>, а сам <code>body</code> — внутри <code>html</code>. Такую вложенность в файле удобно показывать отступами.</p>
+      <p>У элемента могут быть дополнительные свойства — <strong>атрибуты</strong>. Их указывают в открывающем теге. В записи <code>&lt;html lang="ru"&gt;</code> атрибут <a href="https://developer.mozilla.org/ru/docs/Web/HTML/Reference/Global_attributes/lang" target="_blank" rel="noopener noreferrer"><code>lang</code></a> задаёт язык документа. Значение <code>ru</code> обозначает русский язык. В той же кодировке UTF-8 можно сохранить и страницу на другом языке.</p>
+      <p>Внутри <code>head</code> дважды встречается элемент <a href="https://developer.mozilla.org/ru/docs/Web/HTML/Reference/Elements/meta" target="_blank" rel="noopener noreferrer"><code>meta</code></a>. У него нет содержимого и закрывающего тега. Назначение каждой записи определяют атрибуты.</p>
+      <ul>
+        <li><code>charset="utf-8"</code> сообщает браузеру кодировку документа. Сама по себе эта строка не меняет байты, которые редактор записал на диск. Поэтому важно <a href="https://www.w3.org/International/questions/qa-html-encoding-declarations" hreflang="en" target="_blank" rel="noopener noreferrer">указать в HTML ту же кодировку</a>, в которой сохранён файл.</li>
+        <li><code>name="viewport"</code> задаёт <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta/name/viewport" hreflang="en" target="_blank" rel="noopener noreferrer">настройки видимой области страницы</a>. Значение <code>width=device-width</code> ориентирует браузер на ширину экрана устройства, а <code>initial-scale=1</code> задаёт начальный масштаб 100&nbsp;%.</li>
+      </ul>
+      <p>В элементе <a href="https://developer.mozilla.org/ru/docs/Web/HTML/Reference/Elements/title" target="_blank" rel="noopener noreferrer"><code>title</code></a> записано название документа «Калькулятор покупок». Браузер показывает его на вкладке. Заголовок <code>h1</code> со словом «Покупки» виден на самой странице. Если открыть несколько вкладок, по названию можно найти калькулятор, даже когда его содержимое скрыто.</p>
+
+      <h3>Проверка в браузере</h3>
+      <p>Разработчик открывает сохранённый файл в браузере, например перетаскивает его из папки проекта в окно браузера. На вкладке видно название «Калькулятор покупок», а на самой странице — слово «Покупки», как на рис.&nbsp;2.</p>
+      <p>Если вместо русских букв видны непонятные знаки, разработчик проверяет кодировку файла в редакторе и значение <code>charset</code> в разметке. Обе записи должны указывать на UTF-8.</p>
+      <p>Теперь разработчик заменяет текст между тегами <code>&lt;h1&gt;</code> и <code>&lt;/h1&gt;</code> на «Калькулятор покупок», сохраняет файл и обновляет страницу. Заголовок на странице меняется, название вкладки остаётся прежним. Если на странице по-прежнему видно слово «Покупки», стоит сверить путь к открытому файлу с путём в редакторе. Таким же способом разработчик будет проверять каждое следующее изменение.</p>
+    </section>
+
+    <section id="markup">
+      <h2>Разметка калькулятора</h2>
+      <p>На рис.&nbsp;1 бюджет относится ко всей покупке. Название и цена относятся к одному новому товару. Когда товар попадёт в корзину, эти два поля понадобятся для следующей покупки, а значение бюджета должно сохраниться.</p>
+      <p>Разработчик объединяет поля товара и кнопку «Добавить» в <strong>форму</strong> — элемент <code>form</code>. Поле бюджета остаётся за её пределами. Фрагмент из примера&nbsp;2 разработчик вставляет сразу после <code>&lt;/h1&gt;</code>, перед <code>&lt;/body&gt;</code>.</p>
+      <div class="example">
+        <div class="caption"><em>Пример 2.</em> Содержимое страницы под заголовком</div>
+        <div class="example-content">
+          <pre><code class="language-html">&lt;label&gt;Бюджет, ₽
+  &lt;input id="budget" type="number"
+         min="0" step="1" required&gt;
+&lt;/label&gt;
+
+&lt;ul id="list"&gt;&lt;/ul&gt;
+
+&lt;form id="product"&gt;
+  &lt;label&gt;Товар
+    &lt;input id="title" required&gt;
+  &lt;/label&gt;
+  &lt;label&gt;Цена, ₽
+    &lt;input id="price" type="number"
+           min="0" step="1" required&gt;
+  &lt;/label&gt;
+  &lt;button type="submit"&gt;Добавить&lt;/button&gt;
+&lt;/form&gt;
+
+&lt;p&gt;Итого &lt;span id="total"&gt;0 ₽&lt;/span&gt;&lt;/p&gt;
+&lt;p id="message" aria-live="polite"&gt;&lt;/p&gt;</code></pre>
+        </div>
+      </div>
+      <figure>
+        <img class="screenshot" src="../assets/images/calculator-markup.webp" width="912" height="454" alt="В полях указаны бюджет 450 ₽, товар «Хлеб» и цена 80 ₽. Под кнопкой «Добавить» виден итог 0 ₽.">
+        <figcaption>Рис.&nbsp;3. Заполненные поля калькулятора до применения стилей</figcaption>
+      </figure>
+      <p>Элемент <a href="https://developer.mozilla.org/ru/docs/Web/HTML/Reference/Elements/label" target="_blank" rel="noopener noreferrer"><code>label</code></a> связывает подпись с полем ввода, которое задаёт вложенный элемент <a href="https://developer.mozilla.org/ru/docs/Web/HTML/Reference/Elements/input" target="_blank" rel="noopener noreferrer"><code>input</code></a>. У поля нет закрывающего тега. По умолчанию в поле можно вводить текст. Для бюджета и цены выбран <a href="https://developer.mozilla.org/ru/docs/Web/HTML/Reference/Elements/input/number" target="_blank" rel="noopener noreferrer">числовой тип <code>number</code></a>, поскольку с этими значениями предстоит выполнять арифметические действия.</p>
+      <p>В учебном примере суммы указаны в целых рублях. Атрибут <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/min" hreflang="en" target="_blank" rel="noopener noreferrer"><code>min="0"</code></a> задаёт нижнюю границу, а <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/step" hreflang="en" target="_blank" rel="noopener noreferrer"><code>step="1"</code></a> — шаг между допустимыми значениями. Атрибут <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/required" hreflang="en" target="_blank" rel="noopener noreferrer"><code>required</code></a> отмечает обязательное поле.</p>
+      <p>Элемент <a href="https://developer.mozilla.org/ru/docs/Web/HTML/Reference/Elements/form" target="_blank" rel="noopener noreferrer"><code>form</code></a> объединяет поля названия и цены. Внутри формы находится кнопка <a href="https://developer.mozilla.org/ru/docs/Web/HTML/Reference/Elements/button" target="_blank" rel="noopener noreferrer"><code>button</code></a>. Атрибут <code>type="submit"</code> задаёт её действие — отправку формы. Перед отправкой браузер проверяет, заполнены ли оба поля и допустима ли цена. Бюджет находится за пределами формы, поэтому программа проверит его отдельно.</p>
+      <p>Пустой список <a href="https://developer.mozilla.org/ru/docs/Web/HTML/Reference/Elements/ul" target="_blank" rel="noopener noreferrer"><code>ul</code></a> отведён для товаров. Под формой находятся два абзаца <a href="https://developer.mozilla.org/ru/docs/Web/HTML/Reference/Elements/p" target="_blank" rel="noopener noreferrer"><code>p</code></a>. В первом абзаце элемент <a href="https://developer.mozilla.org/ru/docs/Web/HTML/Reference/Elements/span" target="_blank" rel="noopener noreferrer"><code>span</code></a> позволяет заменить сумму, сохранив подпись «Итого». Во втором появится сообщение покупателю. Атрибут <a href="https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-live" hreflang="en" target="_blank" rel="noopener noreferrer"><code>aria-live="polite"</code></a> подсказывает программе экранного доступа, что обновлённое сообщение можно прочитать вслух после завершения текущей фразы.</p>
+      <p>Чтобы программа могла найти нужный элемент, разработчик задаёт ему уникальный <strong>идентификатор</strong> с помощью атрибута <a href="https://developer.mozilla.org/ru/docs/Web/HTML/Reference/Global_attributes/id" target="_blank" rel="noopener noreferrer"><code>id</code></a>. Например, по имени <code>price</code> программа найдёт поле цены, а по имени <code>total</code> — часть абзаца с итоговой суммой.</p>
+      <p>После обновления страницы видны три поля, кнопка «Добавить» и строка «Итого 0&nbsp;₽». Пустой список <code>ul</code> и абзац для сообщения пока не содержат текста. Разработчик вводит бюджет 450&nbsp;₽, название «Хлеб» и цену 80&nbsp;₽. Итог остаётся нулевым. Действие кнопки ещё предстоит описать.</p>
+    </section>
+
+    <section id="styles">
+      <h2>Оформление калькулятора</h2>
+      <p>На макете поля товара стоят рядом, а кнопка занимает всю ширину под ними. Для такого расположения подходит сетка из двух столбцов. Внутри <code>head</code> перед <code>&lt;/head&gt;</code> разработчик размещает элемент <code>style</code> с правилами CSS.</p>
+      <div class="example">
+        <div class="caption"><em>Пример 3.</em> Стили калькулятора</div>
+        <div class="example-content">
+          <pre><code class="language-html">&lt;style&gt;
+  body {
+    max-width: 26rem;
+    margin: 2rem auto;
+    padding: 0 1rem;
+    font: 18px/1.4 sans-serif;
+  }
+
+  input, button {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.4em;
+    font: inherit;
+  }
+
+  form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6em;
+  }
+
+  label { min-width: 0; }
+  form button { grid-column: 1 / -1; }
+
+  ul { padding: 0; }
+  li {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 0.6em;
+    margin-bottom: 0.5em;
+    overflow-wrap: anywhere;
+  }
+
+  form + p {
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid;
+    padding-top: 0.6em;
+    font-weight: bold;
+  }
+&lt;/style&gt;</code></pre>
+        </div>
+      </div>
+      <figure>
+        <img class="screenshot" src="../assets/images/calculator-styles.webp" width="912" height="824" alt="Поле бюджета занимает всю ширину формы. Поля товара и цены стоят рядом. Под ними расположена широкая кнопка «Добавить», ниже — итог 0 ₽.">
+        <figcaption>Рис.&nbsp;4. Расположение полей, кнопки и итога после применения стилей</figcaption>
+      </figure>
+      <p>Внутри элемента <a href="https://developer.mozilla.org/ru/docs/Web/HTML/Reference/Elements/style" target="_blank" rel="noopener noreferrer"><code>style</code></a> находятся правила CSS. В правиле <code>ul { padding: 0; }</code> запись <code>ul</code> выбирает список товаров. Такую часть правила называют <a href="https://developer.mozilla.org/ru/docs/Web/CSS/Guides/Selectors" target="_blank" rel="noopener noreferrer"><strong>селектором</strong></a>. В фигурных скобках указаны свойство <a href="https://developer.mozilla.org/ru/docs/Web/CSS/Reference/Properties/padding" target="_blank" rel="noopener noreferrer"><code>padding</code></a> и его значение <code>0</code>. Правило убирает внутренний отступ списка, поэтому строки начинаются у левого края колонки.</p>
+      <p>В правиле для <code>body</code> свойство <a href="https://developer.mozilla.org/ru/docs/Web/CSS/Reference/Properties/max-width" target="_blank" rel="noopener noreferrer"><code>max-width</code></a> ограничивает ширину содержимого. Запись <a href="https://developer.mozilla.org/ru/docs/Web/CSS/Reference/Properties/margin" target="_blank" rel="noopener noreferrer"><code>margin: 2rem auto</code></a> задаёт внешние отступы. Сверху и снизу они равны <code>2rem</code>, а свободное место слева и справа браузер делит поровну.</p>
+      <p>Выбор <a href="https://developer.mozilla.org/ru/docs/Learn_web_development/Core/Styling_basics/Values_and_units" target="_blank" rel="noopener noreferrer">единицы измерения</a> определяет, от чего зависит размер отступа. Единица <code>rem</code> соответствует размеру шрифта корневого элемента, а <code>em</code> в значении отступа — размеру шрифта самого элемента. Например, при увеличении шрифта кнопки её внутренние отступы в <code>0.4em</code> тоже увеличатся.</p>
+      <p>Свойство <a href="https://developer.mozilla.org/ru/docs/Web/CSS/Reference/Properties/font" target="_blank" rel="noopener noreferrer"><code>font</code></a> задаёт сразу несколько параметров текста. Запись <code>18px/1.4 sans-serif</code> означает размер шрифта 18 пикселей, высоту строки в 1,4 раза больше размера шрифта и шрифт без засечек. Значение <a href="https://developer.mozilla.org/ru/docs/Web/CSS/Reference/Values/inherit" target="_blank" rel="noopener noreferrer"><code>inherit</code></a> позволяет полям и кнопкам унаследовать настройки шрифта от родительских элементов.</p>
+      <p>В записи <a href="https://developer.mozilla.org/ru/docs/Web/CSS/Reference/Selectors/Selector_list" target="_blank" rel="noopener noreferrer"><code>input, button</code></a> запятая разделяет два селектора. Одно правило действует и на поля, и на кнопки. Свойство <a href="https://developer.mozilla.org/ru/docs/Web/CSS/Reference/Properties/width" target="_blank" rel="noopener noreferrer"><code>width</code></a> со значением <code>100%</code> позволяет полю или кнопке занять всю ширину выделенного места. При <a href="https://developer.mozilla.org/ru/docs/Web/CSS/Reference/Properties/box-sizing" target="_blank" rel="noopener noreferrer"><code>box-sizing: border-box</code></a> в эту ширину входят и рамка, и внутренние отступы.</p>
+      <p>Свойство <a href="https://developer.mozilla.org/ru/docs/Web/CSS/Reference/Properties/display" target="_blank" rel="noopener noreferrer"><code>display</code></a> со значением <a href="https://developer.mozilla.org/ru/docs/Web/CSS/Guides/Grid_layout/Basic_concepts" target="_blank" rel="noopener noreferrer"><code>grid</code></a> превращает форму в сетку. Свойство <a href="https://developer.mozilla.org/ru/docs/Web/CSS/Reference/Properties/grid-template-columns" target="_blank" rel="noopener noreferrer"><code>grid-template-columns</code></a> задаёт ширину столбцов, а <a href="https://developer.mozilla.org/ru/docs/Web/CSS/Reference/Properties/gap" target="_blank" rel="noopener noreferrer"><code>gap</code></a> — расстояние между ними. Две одинаковые доли <code>1fr 1fr</code> делят оставшееся место поровну. Правило <a href="https://developer.mozilla.org/ru/docs/Web/CSS/Reference/Properties/min-width" target="_blank" rel="noopener noreferrer"><code>min-width: 0</code></a> позволяет подписям с полями сужаться вместе со столбцами.</p>
+      <p>В селекторе <a href="https://developer.mozilla.org/ru/docs/Web/CSS/Reference/Selectors/Descendant_combinator" target="_blank" rel="noopener noreferrer"><code>form button</code></a> пробел означает, что правило относится к кнопкам внутри формы. Свойство <a href="https://developer.mozilla.org/ru/docs/Web/CSS/Reference/Properties/grid-column" target="_blank" rel="noopener noreferrer"><code>grid-column</code></a> со значением <code>1 / -1</code> растягивает кнопку «Добавить» от первой до последней линии сетки. Кнопки «Убрать» появятся в списке за пределами формы, поэтому это правило на них не подействует.</p>
+      <p>Селектор <a href="https://developer.mozilla.org/ru/docs/Web/CSS/Reference/Selectors/Next-sibling_combinator" target="_blank" rel="noopener noreferrer"><code>form + p</code></a> выбирает абзац с итогом, который следует сразу за формой. При <a href="https://developer.mozilla.org/ru/docs/Web/CSS/Guides/Flexible_box_layout/Basic_concepts" target="_blank" rel="noopener noreferrer"><code>display: flex</code></a> подпись и сумма располагаются в ряд. Свойство <a href="https://developer.mozilla.org/ru/docs/Web/CSS/Reference/Properties/justify-content" target="_blank" rel="noopener noreferrer"><code>justify-content</code></a> со значением <code>space-between</code> раздвигает их к противоположным краям строки.</p>
+      <p>Разработчик обновляет страницу и сужает окно браузера. Поля товара занимают по половине свободного места. Над итогом видна черта, заданная свойством <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/border-top" hreflang="en" target="_blank" rel="noopener noreferrer"><code>border-top</code></a>. Расстояние от черты до текста определяет <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/padding-top" hreflang="en" target="_blank" rel="noopener noreferrer"><code>padding-top</code></a>, а полужирное начертание текста задаёт <a href="https://developer.mozilla.org/ru/docs/Web/CSS/Reference/Properties/font-weight" target="_blank" rel="noopener noreferrer"><code>font-weight: bold</code></a>.</p>
+      <p>Для каждой строки товара <a href="https://developer.mozilla.org/ru/docs/Web/HTML/Reference/Elements/li" target="_blank" rel="noopener noreferrer"><code>li</code></a> предусмотрены три столбца. Два значения <code>auto</code> оставляют место для цены и кнопки, а <code>1fr</code> отдаёт остальную ширину названию товара. Свойство <a href="https://developer.mozilla.org/ru/docs/Web/CSS/Reference/Properties/align-items" target="_blank" rel="noopener noreferrer"><code>align-items</code></a> со значением <code>center</code> выравнивает содержимое ячеек по вертикали. Свойство <a href="https://developer.mozilla.org/ru/docs/Web/CSS/Reference/Properties/margin-bottom" target="_blank" rel="noopener noreferrer"><code>margin-bottom</code></a> задаёт отступ под строкой, а <a href="https://developer.mozilla.org/ru/docs/Web/CSS/Reference/Properties/overflow-wrap" target="_blank" rel="noopener noreferrer"><code>overflow-wrap</code></a> со значением <code>anywhere</code> позволяет перенести длинное слово. Проверить эти правила можно будет после заполнения списка.</p>
+    </section>
+
+    <section id="logic">
+      <h2>Логика калькулятора</h2>
+
+      <h3>Товары в корзине</h3>
+      <p>Пока кнопки не работают, для проверки в программу можно временно записать два товара с рис.&nbsp;1. Это позволит проверить расчёт и расположение строк по отдельности от ввода данных.</p>
+      <p>Сразу после абзаца для сообщения, перед <code>&lt;/body&gt;</code>, разработчик вставляет пример&nbsp;4 целиком, включая теги <code>&lt;script&gt;</code> и <code>&lt;/script&gt;</code>.</p>
+      <div class="example">
+        <div class="caption"><em>Пример 4.</em> Вывод списка товаров и расчёт стоимости корзины</div>
+        <div class="example-content">
+          <pre><code class="language-html">&lt;script&gt;
+  const items = [
+    { title: "Хлеб", price: 80 },
+    { title: "Молоко", price: 120 }
+  ];
+
+  const list = document.getElementById("list");
+  const total = document.getElementById("total");
+
+  function showCart() {
+    list.replaceChildren();
+    let sum = 0;
+
+    items.forEach(function (item, index) {
+      sum = sum + item.price;
+      const row = document.createElement("li");
+      row.textContent = item.title;
+      const cost = document.createElement("span");
+      cost.textContent = item.price + " ₽";
+      row.append(cost);
+      list.append(row);
+    });
+
+    total.textContent = sum + " ₽";
+  }
+
+  showCart();
+&lt;/script&gt;</code></pre>
+        </div>
+      </div>
+      <figure>
+        <img class="screenshot" src="../assets/images/calculator-items.webp" width="912" height="978" alt="В списке хлеб за 80 ₽ и молоко за 120 ₽. Итог равен 200 ₽.">
+        <figcaption>Рис.&nbsp;5. Список товаров и итог по данным из массива <code>items</code></figcaption>
+      </figure>
+      <p>Элемент <a href="https://developer.mozilla.org/ru/docs/Web/HTML/Reference/Elements/script" target="_blank" rel="noopener noreferrer"><code>script</code></a> содержит программу на JavaScript. К моменту её запуска браузер уже прочитал разметку полей и списка товаров. В примерах 5–7 показаны фрагменты для вставки внутрь этого же элемента. Теги <code>&lt;script&gt;</code> и <code>&lt;/script&gt;</code> остаются в файле в одном экземпляре.</p>
+      <p><a href="https://developer.mozilla.org/ru/docs/Web/JavaScript/Guide/Grammar_and_types" target="_blank" rel="noopener noreferrer"><strong>Переменная</strong></a> позволяет обращаться к значению по имени. Имя <code>items</code> обозначает <a href="https://developer.mozilla.org/ru/docs/Web/JavaScript/Reference/Global_Objects/Array" target="_blank" rel="noopener noreferrer"><strong>массив</strong></a> — упорядоченный список значений. В примере они перечислены в квадратных скобках. Каждое значение здесь представляет один товар. Название и цена хранятся вместе в <a href="https://developer.mozilla.org/ru/docs/Web/JavaScript/Guide/Working_with_objects" target="_blank" rel="noopener noreferrer"><strong>объекте</strong></a>, границы которого обозначены фигурными скобками. Свойство <code>title</code> содержит <a href="https://developer.mozilla.org/ru/docs/Web/JavaScript/Reference/Global_Objects/String" target="_blank" rel="noopener noreferrer">строку текста</a> в кавычках, а <code>price</code> — <a href="https://developer.mozilla.org/ru/docs/Web/JavaScript/Reference/Global_Objects/Number" target="_blank" rel="noopener noreferrer">число</a>.</p>
+      <p>Слово <a href="https://developer.mozilla.org/ru/docs/Web/JavaScript/Reference/Statements/const" target="_blank" rel="noopener noreferrer"><code>const</code></a> означает, что переменной нельзя присвоить другое значение. При этом в сам массив можно добавлять товары и удалять их. По такому же принципу переменная <code>total</code> всегда указывает на один и тот же элемент страницы, хотя сумма внутри него меняется.</p>
+      <p>Объект <a href="https://developer.mozilla.org/ru/docs/Web/API/Document" target="_blank" rel="noopener noreferrer"><code>document</code></a> представляет открытую страницу. Его метод <a href="https://developer.mozilla.org/ru/docs/Web/API/Document/getElementById" target="_blank" rel="noopener noreferrer"><code>getElementById</code></a> находит элемент по идентификатору. Например, <code>document.getElementById(<wbr>"list")</code> возвращает список товаров. Важно различать массив <code>items</code>, где программа хранит данные о товарах, и список <code>list</code>, в котором покупатель видит строки на экране.</p>
+
+      <h3>Расчёт стоимости</h3>
+      <p>После каждого изменения корзины требуется заново показать список и итог. Разработчик объединяет эти действия в <strong>функцию</strong> — именованный фрагмент программы, который можно выполнить несколько раз. Ключевое слово <a href="https://developer.mozilla.org/ru/docs/Web/JavaScript/Reference/Statements/function" target="_blank" rel="noopener noreferrer"><code>function</code></a> начинает объявление функции. За ним следует имя <code>showCart</code>. В конце примера перед <code>&lt;/script&gt;</code> стоит вызов <code>showCart();</code>. В этот момент браузер выполняет действия, описанные в фигурных скобках.</p>
+      <p>Сначала <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/replaceChildren" hreflang="en" target="_blank" rel="noopener noreferrer"><code>list.replaceChildren()</code></a> убирает прежние строки с экрана. Товары остаются в массиве. Затем программа создаёт переменную <code>sum</code> со значением 0. Слово <a href="https://developer.mozilla.org/ru/docs/Web/JavaScript/Reference/Statements/let" target="_blank" rel="noopener noreferrer"><code>let</code></a> позволяет присваивать этой переменной новое значение при обработке каждого товара.</p>
+      <p>Вызов <a href="https://developer.mozilla.org/ru/docs/Web/JavaScript/Reference/Global_Objects/Array/forEach" target="_blank" rel="noopener noreferrer"><code>items.forEach</code></a> выполняет переданную ему функцию для каждого элемента массива по очереди. Эта <a href="https://developer.mozilla.org/ru/docs/Glossary/Callback_function" target="_blank" rel="noopener noreferrer">функция обратного вызова</a> получает данные об одном товаре. Параметр <code>item</code> обозначает очередной товар, а <code>index</code> — его позицию в массиве. Отсчёт позиций начинается с нуля.</p>
+      <p>В строке <code>sum = sum + item.price;</code> знак равенства означает <a href="https://developer.mozilla.org/ru/docs/Web/JavaScript/Reference/Operators/Assignment" target="_blank" rel="noopener noreferrer">присваивание</a>. Запись <a href="https://developer.mozilla.org/ru/docs/Web/JavaScript/Reference/Operators/Property_accessors" target="_blank" rel="noopener noreferrer"><code>item.price</code></a> даёт цену очередного товара. Программа сначала складывает её с прежним значением <code>sum</code>, затем записывает результат в <code>sum</code>. В таблице&nbsp;1 показано, как меняется сумма за один вызов <code>showCart()</code>.</p>
+      <table>
+        <caption><em>Таблица 1.</em> Расчёт стоимости хлеба и молока</caption>
+        <thead>
+          <tr><th scope="col">Товар</th><th scope="col">Позиция</th><th scope="col">Было</th><th scope="col">Цена</th><th scope="col">Стало</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Хлеб</th><td>0</td><td>0&nbsp;₽</td><td>80&nbsp;₽</td><td>80&nbsp;₽</td></tr>
+          <tr><th scope="row">Молоко</th><td>1</td><td>80&nbsp;₽</td><td>120&nbsp;₽</td><td>200&nbsp;₽</td></tr>
+        </tbody>
+      </table>
+      <p>Для каждого товара программа создаёт элемент <code>li</code> с помощью <a href="https://developer.mozilla.org/ru/docs/Web/API/Document/createElement" target="_blank" rel="noopener noreferrer"><code>document.createElement</code></a>. В свойство <a href="https://developer.mozilla.org/ru/docs/Web/API/Node/textContent" target="_blank" rel="noopener noreferrer"><code>textContent</code></a> она записывает текст для покупателя. Вызов <a href="https://developer.mozilla.org/ru/docs/Web/API/Element/append" target="_blank" rel="noopener noreferrer"><code>row.append(cost)</code></a> помещает цену в строку, а <code>list.append(row)</code> добавляет готовую строку в список. После обработки всех товаров программа выводит сумму со знаком рубля.</p>
+      <p>Разработчик сохраняет файл и обновляет страницу. Теперь видны две строки с названиями и ценами, под формой — «Итого 200&nbsp;₽». Чтобы проверить, откуда взялось это число, разработчик временно меняет цену молока в массиве на 130, сохраняет файл и обновляет страницу. Итог должен вырасти до 210&nbsp;₽. Для дальнейшей работы разработчик возвращает цену 120&nbsp;₽.</p>
+
+      <h3>Добавление товара</h3>
+      <p>Покупатель может ввести название, сделать паузу и несколько раз изменить цену. В какой момент программа должна сохранить товар? Сигналом служит отправка заполненной формы по кнопке «Добавить». Браузер сообщает об этом <strong>событием</strong> с именем <code>submit</code>.</p>
+      <p>Функцию, которую браузер вызывает при наступлении события, называют <strong>обработчиком</strong>. Чтобы связать обработчик с формой, разработчик вставляет код из примера&nbsp;5 внутри <code>script</code> перед отдельной строкой <code>showCart();</code> в конце примера&nbsp;4.</p>
+      <div class="example">
+        <div class="caption"><em>Пример 5.</em> Обработка отправки формы</div>
+        <div class="example-content">
+          <pre><code class="language-javascript">const form = document.getElementById("product");
+const titleField = document.getElementById("title");
+const priceField = document.getElementById("price");
+
+form.addEventListener("submit", function (event) {
+  event.preventDefault();
+  const title = titleField.value.trim();
+  if (title === "") {
+    return;
+  }
+  items.push({
+    title: title,
+    price: priceField.valueAsNumber
+  });
+  form.reset();
+  showCart();
+});</code></pre>
+        </div>
+      </div>
+      <figure>
+        <img class="screenshot" src="../assets/images/calculator-add.webp" width="912" height="1046" alt="К хлебу и молоку добавлен сыр за 250 ₽. Итог вырос до 450 ₽. Бюджет 450 ₽ сохранился, поля товара и цены пусты.">
+        <figcaption>Рис.&nbsp;6. Корзина после добавления сыра за 250&nbsp;₽</figcaption>
+      </figure>
+      <p>Первые три строки находят форму и её поля. Метод <a href="https://developer.mozilla.org/ru/docs/Web/API/EventTarget/addEventListener" target="_blank" rel="noopener noreferrer"><code>addEventListener</code></a> связывает <a href="https://developer.mozilla.org/ru/docs/Web/API/HTMLFormElement/submit_event" target="_blank" rel="noopener noreferrer">событие <code>submit</code></a> с функцией. В записи <code>function (event)</code> имя функции опущено. Такую <a href="https://developer.mozilla.org/ru/docs/Web/JavaScript/Reference/Operators/function" target="_blank" rel="noopener noreferrer">функцию</a> разработчик передаёт в <code>addEventListener</code> в качестве обработчика.</p>
+      <p>При отправке формы браузер передаёт функции <a href="https://developer.mozilla.org/ru/docs/Web/API/Event" target="_blank" rel="noopener noreferrer">объект события</a> в параметре <code>event</code>. Обычно при отправке формы браузер загружает страницу с результатом. Вызов <a href="https://developer.mozilla.org/ru/docs/Web/API/Event/preventDefault" target="_blank" rel="noopener noreferrer"><code>event.preventDefault()</code></a> отменяет это действие, чтобы продолжить работу с корзиной на открытой странице.</p>
+      <p>Свойство <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement/value" hreflang="en" target="_blank" rel="noopener noreferrer"><code>value</code></a> содержит текст поля. Вызов <a href="https://developer.mozilla.org/ru/docs/Web/JavaScript/Reference/Global_Objects/String/trim" target="_blank" rel="noopener noreferrer"><code>trim()</code></a> убирает пробелы по краям названия. Ключевое слово <a href="https://developer.mozilla.org/ru/docs/Web/JavaScript/Reference/Statements/if...else" target="_blank" rel="noopener noreferrer"><code>if</code></a> начинает проверку <strong>условия</strong>. Оператор <a href="https://developer.mozilla.org/ru/docs/Web/JavaScript/Reference/Operators/Strict_equality" target="_blank" rel="noopener noreferrer"><code>===</code></a> в записи <code>title === ""</code> проверяет, совпадает ли полученная строка с пустой. Если в названии были одни пробелы, команда <a href="https://developer.mozilla.org/ru/docs/Web/JavaScript/Reference/Statements/return" target="_blank" rel="noopener noreferrer"><code>return</code></a> завершает обработчик до добавления товара.</p>
+      <p>Цена нужна для сложения. Свойство <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement/valueAsNumber" hreflang="en" target="_blank" rel="noopener noreferrer"><code>valueAsNumber</code></a> даёт её в виде числа. Результат действия <a href="https://developer.mozilla.org/ru/docs/Web/JavaScript/Reference/Operators/Addition" target="_blank" rel="noopener noreferrer">оператора <code>+</code></a> зависит от типа значений. При сложении чисел 80 и 120 получается 200, а при соединении двух текстовых строк <code>"80" + "120"</code> получается строка <code>"80120"</code>.</p>
+      <p>Вызов <a href="https://developer.mozilla.org/ru/docs/Web/JavaScript/Reference/Global_Objects/Array/push" target="_blank" rel="noopener noreferrer"><code>items.push</code></a> помещает в конец массива новый объект с названием и ценой. В этот момент значения из полей уже записаны в объект. Вызов <a href="https://developer.mozilla.org/ru/docs/Web/API/HTMLFormElement/reset" target="_blank" rel="noopener noreferrer"><code>form.reset()</code></a> возвращает поля формы к исходным пустым значениям. Бюджет находится вне формы и сохраняется. Затем <code>showCart()</code> выводит обновлённую корзину.</p>
+      <p>После обновления страницы разработчик вводит бюджет 450&nbsp;₽, название «Сыр» и цену 300&nbsp;₽. Затем меняет цену на 250&nbsp;₽. В обоих случаях итог остаётся равным 200&nbsp;₽. После нажатия «Добавить» появляется строка «Сыр» с ценой 250&nbsp;₽. Поля товара пусты, а итог равен 450&nbsp;₽.</p>
+
+      <h3>Удаление товара</h3>
+      <p>В корзине могут оказаться две упаковки сыра по разным ценам. Одного названия для выбора упаковки недостаточно. Программа уже знает позицию каждого товара в массиве, когда создаёт строку. В этот же момент удобно создать кнопку «Убрать» и связать её с позицией товара.</p>
+      <p>Внутри <code>showCart</code> разработчик находит строку <code>row.append(cost);</code> и вставляет сразу после неё фрагмент из примера&nbsp;6. Следующей строкой остаётся <code>list.append(row);</code>.</p>
+      <div class="example">
+        <div class="caption"><em>Пример 6.</em> Кнопка удаления в строке товара</div>
+        <div class="example-content">
+          <pre><code class="language-javascript">const remove = document.createElement("button");
+remove.textContent = "Убрать";
+remove.addEventListener("click", function () {
+  items.splice(index, 1);
+  showCart();
+});
+row.append(remove);</code></pre>
+        </div>
+      </div>
+      <figure>
+        <img class="screenshot" src="../assets/images/calculator-remove.webp" width="912" height="1052" alt="Остались хлеб за 80 ₽ и сыр за 300 ₽. У каждого товара своя кнопка «Убрать». Итог равен 380 ₽.">
+        <figcaption>Рис.&nbsp;7. Корзина после добавления сыра за 300&nbsp;₽ и удаления молока</figcaption>
+      </figure>
+      <p>Для каждой кнопки создаётся свой обработчик события <a href="https://developer.mozilla.org/ru/docs/Web/API/Element/click_event" target="_blank" rel="noopener noreferrer"><code>click</code></a>. У каждого обработчика <a href="https://developer.mozilla.org/ru/docs/Web/JavaScript/Guide/Closures" target="_blank" rel="noopener noreferrer">сохраняется доступ</a> к значению <code>index</code> для своей строки. В вызове <a href="https://developer.mozilla.org/ru/docs/Web/JavaScript/Reference/Global_Objects/Array/splice" target="_blank" rel="noopener noreferrer"><code>items.splice(index, 1)</code></a> первое число указывает, с какой позиции начать удаление, второе — сколько товаров удалить. После удаления <code>showCart()</code> заново создаёт строки и кнопки с учётом изменившихся позиций.</p>
+      <p>Разработчик обновляет страницу и добавляет сыр за 300&nbsp;₽. Теперь у хлеба позиция 0, у молока — 1, у сыра — 2. После нажатия «Убрать» в строке молока в списке остаются хлеб и сыр на 380&nbsp;₽. Если теперь убрать сыр, останется один хлеб за 80&nbsp;₽. Вторая проверка показывает, правильно ли работает кнопка у товара, который переместился на другую позицию.</p>
+
+      <h3>Сравнение с бюджетом</h3>
+      <p>Одна и та же корзина за 200&nbsp;₽ даёт разные результаты при бюджете 450 и 150&nbsp;₽. Стоимость корзины уже известна. Чтобы узнать остаток, программе нужно вычесть её из бюджета. Положительная разность показывает, сколько денег останется. Нулевая означает точное совпадение сумм. По величине отрицательной разности можно определить, сколько денег не хватит.</p>
+      <p>Разработчик помещает код из примера&nbsp;7 перед строкой <code>function showCart() {</code>. Пока программа сформирует сообщение для положительной разности, а в двух других случаях покажет саму разность.</p>
+      <div class="example">
+        <div class="caption"><em>Пример 7.</em> Расчёт разности и вывод сообщения</div>
+        <div class="example-content">
+          <pre><code class="language-javascript">const budget = document.getElementById("budget");
+const message = document.getElementById("message");
+budget.addEventListener("input", showCart);
+
+function showBalance(sum) {
+  if (!budget.validity.valid) {
+    message.textContent = "Бюджет — целое число от 0 ₽";
+    return;
+  }
+
+  const left = budget.valueAsNumber - sum;
+  if (left &gt; 0) {
+    message.textContent = "Останется " + left + " ₽";
+  } else {
+    message.textContent = "Разность " + left + " ₽";
+  }
+}</code></pre>
+        </div>
+      </div>
+      <p>В записи <code>function showBalance(sum)</code> имя <code>sum</code> в скобках обозначает <a href="https://developer.mozilla.org/ru/docs/Web/JavaScript/Guide/Functions" target="_blank" rel="noopener noreferrer"><strong>параметр</strong></a>. Через него функция получает рассчитанную стоимость корзины. Чтобы передать эту сумму, разработчик добавляет в конце <code>showCart</code> сразу после строки <code>total.textContent = sum + " ₽";</code> вызов <code>showBalance(sum);</code> перед закрывающей фигурной скобкой.</p>
+      <figure>
+        <img class="screenshot" src="../assets/images/calculator-balance.webp" width="912" height="1102" alt="Бюджет 150 ₽. Хлеб и молоко стоят 200 ₽. Под итогом показано промежуточное сообщение «Разность -50 ₽».">
+        <figcaption>Рис.&nbsp;8. Отрицательная разность при бюджете 150&nbsp;₽</figcaption>
+      </figure>
+      <p>Свойство <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement/validity" hreflang="en" target="_blank" rel="noopener noreferrer"><code>budget.validity</code></a> содержит результаты проверки поля бюджета. Свойство <a href="https://developer.mozilla.org/ru/docs/Web/API/ValidityState" target="_blank" rel="noopener noreferrer"><code>valid</code></a> принимает одно из двух <a href="https://developer.mozilla.org/ru/docs/Web/JavaScript/Reference/Global_Objects/Boolean" target="_blank" rel="noopener noreferrer">логических значений</a>. Если все ограничения соблюдены, оно равно <code>true</code> («истина»), иначе — <code>false</code> («ложь»). Знак <a href="https://developer.mozilla.org/ru/docs/Web/JavaScript/Reference/Operators/Logical_NOT" target="_blank" rel="noopener noreferrer"><code>!</code></a> меняет значение на противоположное. Поэтому при пустом поле или недопустимом бюджете функция выводит подсказку и завершает работу.</p>
+      <p>Если бюджет указан верно, функция вычитает стоимость корзины из бюджета и сохраняет разность в переменной <code>left</code>. Затем программа <a href="https://developer.mozilla.org/ru/docs/Web/JavaScript/Guide/Expressions_and_operators" target="_blank" rel="noopener noreferrer">сравнивает разность с нулём</a>. При выполнении условия <code>left &gt; 0</code> работает первая ветвь <code>if</code>, иначе — ветвь <a href="https://developer.mozilla.org/ru/docs/Web/JavaScript/Reference/Statements/if...else" target="_blank" rel="noopener noreferrer"><code>else</code></a>.</p>
+      <p>Событие <a href="https://developer.mozilla.org/ru/docs/Web/API/Element/input_event" target="_blank" rel="noopener noreferrer"><code>input</code></a> возникает при изменении значения поля покупателем. В строке с <code>addEventListener</code> имя <code>showCart</code> записано без круглых скобок. Так разработчик передаёт браузеру саму функцию для последующего вызова. Теперь результат будет меняться и при вводе нового бюджета.</p>
+      <p>После обновления страницы в корзине снова хлеб и молоко. При бюджете 450&nbsp;₽ появляется сообщение «Останется 250&nbsp;₽». При бюджете 200&nbsp;₽ виден текст «Разность 0&nbsp;₽», при 150&nbsp;₽ — «Разность -50&nbsp;₽». Во всех трёх случаях итог равен 200&nbsp;₽. Две последние надписи ещё предстоит привести в соответствие с требованиями.</p>
+    </section>
+
+    <section id="task">
+      <h2>Практическое задание</h2>
+      <p>Задача разработчика — подготовить в рабочей копии проекта файл <code>index.html</code>, с помощью которого покупатель сможет собрать собственную корзину и узнать, хватит ли денег на покупку. Для работы понадобятся макет, требования и страница из предыдущих разделов.</p>
+      <ol>
+        <li>При первом открытии страницы список товаров пуст, итог равен 0&nbsp;₽. Для этого вместо двух пробных товаров в массиве <code>items</code> должны остаться только квадратные скобки <code>[]</code>.</li>
+        <li>Покупатель вводит бюджет, добавляет товары и убирает их по одному. В итог входят только товары из списка. После добавления очищаются поля названия и цены. Бюджет сохраняется.</li>
+        <li>Если бюджет указан верно, после изменения бюджета или состава корзины на экране появляется одно из трёх сообщений из требований. При равенстве сумм покупатель видит «Денег хватит ровно». При превышении бюджета он видит, сколько рублей не хватит, без знака минус.</li>
+      </ol>
+      <p>Для доработки <code>showBalance</code> полезно сначала записать на бумаге, какое сообщение соответствует значениям <code>left</code>, равным 250, 0 и −50. Второе условие можно записать между <code>if</code> и <code>else</code> как <code>else if (left === 0)</code>. Если значение <code>left</code> отрицательно, выражение <code>-left</code> даст положительное число.</p>
+      <p>После самостоятельной работы разработчик сравнивает свою страницу с макетом, а способ расчёта — с примером решения.</p>
+      <details class="example">
+        <summary><em>Пример 8.</em> Содержание файла <code>index.html</code></summary>
+        <div class="example-content">
+          <pre><code class="language-html">&lt;!doctype html&gt;
+&lt;html lang="ru"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport"
+        content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Калькулятор покупок&lt;/title&gt;
+  &lt;style&gt;
+    body {
+      max-width: 26rem;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      font: 18px/1.4 sans-serif;
+    }
+
+    input, button {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 0.4em;
+      font: inherit;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6em;
+    }
+
+    label { min-width: 0; }
+    form button { grid-column: 1 / -1; }
+
+    ul { padding: 0; }
+    li {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      align-items: center;
+      gap: 0.6em;
+      margin-bottom: 0.5em;
+      overflow-wrap: anywhere;
+    }
+
+    form + p {
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid;
+      padding-top: 0.6em;
+      font-weight: bold;
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Калькулятор покупок&lt;/h1&gt;
+
+  &lt;label&gt;Бюджет, ₽
+    &lt;input id="budget" type="number"
+           min="0" step="1" required&gt;
+  &lt;/label&gt;
+
+  &lt;ul id="list"&gt;&lt;/ul&gt;
+
+  &lt;form id="product"&gt;
+    &lt;label&gt;Товар
+      &lt;input id="title" required&gt;
+    &lt;/label&gt;
+    &lt;label&gt;Цена, ₽
+      &lt;input id="price" type="number"
+             min="0" step="1" required&gt;
+    &lt;/label&gt;
+    &lt;button type="submit"&gt;Добавить&lt;/button&gt;
+  &lt;/form&gt;
+
+  &lt;p&gt;Итого &lt;span id="total"&gt;0 ₽&lt;/span&gt;&lt;/p&gt;
+  &lt;p id="message" aria-live="polite"&gt;&lt;/p&gt;
+
+  &lt;script&gt;
+    const items = [];
+
+    const list = document.getElementById("list");
+    const total = document.getElementById("total");
+
+    const budget = document.getElementById("budget");
+    const message = document.getElementById("message");
+    budget.addEventListener("input", showCart);
+
+    function showBalance(sum) {
+      if (!budget.validity.valid) {
+        message.textContent = "Бюджет — целое число от 0 ₽";
+        return;
+      }
+
+      const left = budget.valueAsNumber - sum;
+      if (left &gt; 0) {
+        message.textContent = "Останется " + left + " ₽";
+      } else if (left === 0) {
+        message.textContent = "Денег хватит ровно";
+      } else {
+        message.textContent = "Не хватит " + (-left) + " ₽";
+      }
+    }
+
+    function showCart() {
+      list.replaceChildren();
+      let sum = 0;
+
+      items.forEach(function (item, index) {
+        sum = sum + item.price;
+        const row = document.createElement("li");
+        row.textContent = item.title;
+        const cost = document.createElement("span");
+        cost.textContent = item.price + " ₽";
+        row.append(cost);
+
+        const remove = document.createElement("button");
+        remove.textContent = "Убрать";
+        remove.addEventListener("click", function () {
+          items.splice(index, 1);
+          showCart();
+        });
+        row.append(remove);
+        list.append(row);
+      });
+
+      total.textContent = sum + " ₽";
+      showBalance(sum);
+    }
+
+    const form = document.getElementById("product");
+    const titleField = document.getElementById("title");
+    const priceField = document.getElementById("price");
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      const title = titleField.value.trim();
+      if (title === "") {
+        return;
+      }
+      items.push({
+        title: title,
+        price: priceField.valueAsNumber
+      });
+      form.reset();
+      showCart();
+    });
+
+    showCart();
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+        </div>
+        <figure>
+          <img class="screenshot" src="../assets/images/calculator-result.webp" width="912" height="1208" alt="Хлеб за 80 ₽, молоко за 120 ₽ и сыр за 250 ₽ стоят 450 ₽. При бюджете 450 ₽ под итогом видно сообщение «Денег хватит ровно».">
+          <figcaption>Рис.&nbsp;9. Стоимость корзины совпадает с бюджетом</figcaption>
+        </figure>
+        <p>В примере <a href="https://developer.mozilla.org/ru/docs/Web/JavaScript/Reference/Statements/if...else" target="_blank" rel="noopener noreferrer"><code>else if</code></a> добавляет отдельную проверку равенства сумм. Если денег не хватает, разность отрицательна. <a href="https://developer.mozilla.org/ru/docs/Web/JavaScript/Guide/Expressions_and_operators" target="_blank" rel="noopener noreferrer">Знак минус</a> перед <code>left</code> меняет знак числа, поэтому при разности −50&nbsp;₽ покупатель видит «Не хватит 50&nbsp;₽».</p>
+      </details>
+    </section>
+
+    <section id="check">
+      <h2>Самопроверка</h2>
+      <p>Разработчик открывает сохранённый <code>index.html</code> в браузере. В пустой корзине он задаёт бюджет 450&nbsp;₽ и по очереди добавляет хлеб за 80&nbsp;₽ и молоко за 120&nbsp;₽. Перед началом проверки в списке две строки. Под формой видны «Итого 200&nbsp;₽» и «Останется 250&nbsp;₽».</p>
+      <p>Все действия из таблицы&nbsp;2 разработчик выполняет последовательно в одной вкладке без обновления страницы. После каждого действия он сравнивает с таблицей и сумму, и текст сообщения.</p>
+      <table>
+        <caption><em>Таблица 2.</em> Замена упаковки сыра при бюджете 450&nbsp;₽</caption>
+        <thead>
+          <tr><th scope="col">Действие покупателя</th><th scope="col">Итого</th><th scope="col">Сообщение</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Добавить сыр за 300&nbsp;₽</th><td>500&nbsp;₽</td><td>Не хватит 50&nbsp;₽</td></tr>
+          <tr><th scope="row">Убрать только сыр</th><td>200&nbsp;₽</td><td>Останется 250&nbsp;₽</td></tr>
+          <tr><th scope="row">Ввести «Сыр» и 250&nbsp;₽, пока не нажимая «Добавить»</th><td>200&nbsp;₽</td><td>Останется 250&nbsp;₽</td></tr>
+          <tr><th scope="row">Нажать «Добавить»</th><td>450&nbsp;₽</td><td>Денег хватит ровно</td></tr>
+        </tbody>
+      </table>
+      <p>На всех четырёх шагах бюджет равен 450&nbsp;₽, а хлеб и молоко остаются в списке с исходными ценами. После каждого добавления поля названия и цены пусты. На третьем шаге экран соответствует рис.&nbsp;1. Как убедиться, что две суммы по 250&nbsp;₽ имеют разный смысл?</p>
+      <p>Для отдельной проверки разработчик убирает сыр за 250&nbsp;₽, снова вводит «Сыр» и 250&nbsp;₽, затем меняет цену в поле на 240&nbsp;₽. До нажатия «Добавить» остаток по-прежнему составляет 250&nbsp;₽. После нажатия стоимость корзины равна 440&nbsp;₽, а остаток — 10&nbsp;₽.</p>
+
+      <h3>Вопросы для самопроверки</h3>
+      <ol>
+        <li>Почему после очистки полей формы название и цена добавленного товара остаются в списке?</li>
+        <li>В корзине уже есть сыр за 250&nbsp;₽. Что произойдёт, если ввести «Сыр» и 300&nbsp;₽ и нажать «Добавить»? Как заменить одну упаковку другой?</li>
+        <li>Предположим, что в функции <code>showCart</code> пропущена строка <code>list.replaceChildren();</code>. В корзине хлеб и молоко. Что произойдёт со строками на экране, если покупатель изменит бюджет? Изменится ли при этом стоимость корзины?</li>
+      </ol>
+    </section>
+
+    <section id="handoff">
+      <h2>Передача результата тестировщику</h2>
+      <p>После самопроверки разработчик дополняет <code>README.md</code> краткой инструкцией запуска. Описание проекта и ссылки на документы остаются в файле. Из нового раздела должно быть понятно, какой файл открыть, как начать расчёт и что произойдёт при обновлении страницы.</p>
+      <details class="example">
+        <summary><em>Пример 9.</em> Раздел о запуске в файле <code>README.md</code></summary>
+        <div class="example-content">
+          <pre><code class="language-markdown">## Запуск
+
+В распакованной папке проекта файл `index.html`
+находится рядом с `README.md`. Для запуска достаточно
+открыть `index.html` в браузере. Сервер и база данных
+не требуются.
+
+Бюджет и цены указываются в целых рублях.
+После ввода названия и цены кнопка «Добавить»
+помещает товар в корзину. Кнопка «Убрать» удаляет
+товар из выбранной строки. При обновлении страницы
+список товаров очищается.</code></pre>
+        </div>
+        <figure>
+          <img class="screenshot" src="../assets/images/calculator-readme.webp" width="912" height="702" alt="Под заголовком «Запуск» видны два абзаца инструкции. Имена файлов выделены моноширинным шрифтом.">
+          <figcaption>Рис.&nbsp;10. Предварительный просмотр раздела «Запуск» из <code>README.md</code></figcaption>
+        </figure>
+        <p>При просмотре файла с <a href="https://docs.github.com/ru/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax" target="_blank" rel="noopener noreferrer">разметкой Markdown</a> два знака <code>##</code> в начале строки обозначают заголовок второго уровня. Обратные кавычки вокруг имён файлов выделяют их в тексте инструкции.</p>
+      </details>
+
+      <h3>Сохранение проверенной версии</h3>
+      <p>В корне своей рабочей копии разработчик проверяет, какие файлы изменились.</p>
+      <div class="command"><code class="language-bash">git status</code></div>
+      <p>В выводе <a href="https://git-scm.com/docs/git-status/ru" target="_blank" rel="noopener noreferrer"><code>git status</code></a> должны быть видны новый <code>index.html</code> и изменённый <code>README.md</code>. Чтобы инструкция и программа относились к одной версии, разработчик добавляет в индекс оба файла.</p>
+      <div class="command"><code class="language-bash">git add index.html README.md</code></div>
+      <p>Команда <a href="https://git-scm.com/docs/git-add/ru" target="_blank" rel="noopener noreferrer"><code>git add</code></a> сохраняет в индексе текущее содержимое файлов. Перед созданием коммита разработчик просматривает подготовленные изменения.</p>
+      <div class="command"><code class="language-bash">git diff --staged</code></div>
+      <p>В выводе <a href="https://git-scm.com/docs/git-diff/ru" target="_blank" rel="noopener noreferrer"><code>git diff --staged</code></a> разработчик находит инструкцию запуска и проверенный код калькулятора с пустой начальной корзиной. Для выхода из постраничного просмотра достаточно нажать <kbd>q</kbd>. Если потребовалась правка, разработчик сохраняет файл, повторяет проверку изменённой части и снова добавляет файл в индекс. После сверки он создаёт коммит.</p>
+      <div class="command"><code class="language-bash">git commit -m "Добавлены калькулятор и инструкция запуска"</code></div>
+      <p>Команда <a href="https://git-scm.com/docs/git-commit/ru" target="_blank" rel="noopener noreferrer"><code>git commit</code></a> создаёт запись в локальной истории. Разработчик проверяет, какие файлы в неё вошли.</p>
+      <div class="command"><code class="language-bash">git log -1 --stat</code></div>
+      <p>В выводе <a href="https://git-scm.com/docs/git-log/ru" target="_blank" rel="noopener noreferrer"><code>git log</code></a> параметр <code>-1</code> ограничивает список последним коммитом, а <code>--stat</code> добавляет сведения об изменённых файлах. Разработчик сверяет имена файлов и отправляет коммит в тот же репозиторий на GitHub, в котором уже находятся документы проекта.</p>
+      <div class="command"><code class="language-bash">git push</code></div>
+
+      <h3>Проверенная версия проекта</h3>
+      <p>Предположим, что после передачи калькулятора разработчик изменил текст сообщения и отправил ещё один коммит. Если тестировщик скачает проект с главной страницы репозитория, он получит уже новую версию. Как ему повторить проверку с прежним текстом?</p>
+      <p>После выполнения <a href="https://git-scm.com/docs/git-push/ru" target="_blank" rel="noopener noreferrer"><code>git push</code></a> разработчик открывает на GitHub коммит «Добавлены калькулятор и инструкция запуска» и сверяет его идентификатор с результатом <code>git log</code>. Со страницы коммита он переходит к списку файлов репозитория на момент этого коммита и копирует адрес из браузера. После <code>/tree/</code> в адресе должен стоять идентификатор проверенного коммита.</p>
+      <p>Для проверки ссылки разработчик открывает её в новой вкладке. В корне проекта видны <code>index.html</code>, <code>README.md</code> и папка <code>docs</code>. Чтобы <a href="https://docs.github.com/ru/repositories/working-with-files/using-files/downloading-source-code-archives" target="_blank" rel="noopener noreferrer">скачать ZIP-архив этой версии</a>, разработчик открывает меню <span lang="en">Code</span> и выбирает <span lang="en">Download ZIP</span>. Затем распаковывает архив в отдельную папку и по инструкции из <code>README.md</code> открывает соседний файл <code>index.html</code>.</p>
+      <p>В учебном репозитории <code>calculator</code> разработчик добавил <code>index.html</code> и дополнил <code>README.md</code> в <a href="https://github.com/fintech-for-fun/calculator/commit/808e742f857bddc9a0b7b5a5c28a776248d512c6" target="_blank" rel="noopener noreferrer">коммите <code>808e742</code></a>. По ссылке на <a href="https://github.com/fintech-for-fun/calculator/tree/808e742f857bddc9a0b7b5a5c28a776248d512c6" target="_blank" rel="noopener noreferrer">файлы проекта на момент этого коммита</a> можно открыть инструкцию и скачать готовый калькулятор.</p>
+      <p>Разработчик передаёт тестировщику ссылку на проверенную версию своего проекта и инструкцию запуска из <code>README.md</code>. Тестировщик сможет скачать те же файлы, повторить действия покупателя и сопоставить результаты с требованиями и макетом из папки <code>docs</code>.</p>
+    </section>
+  </main>
+
+  <footer>
+    <a href="project-repository.html" rel="prev">← Репозиторий проекта</a>
+    <a href="#top">Наверх ↑</a>
+  </footer>
+  <script>
+    for (const [index, code] of document.querySelectorAll('pre code, .command code').entries()) {
+      code.id = 'code-' + (index + 1);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'copy';
+      button.textContent = 'Копировать';
+      button.setAttribute('aria-describedby', code.id);
+      button.setAttribute('aria-live', 'polite');
+      let reset;
+      button.addEventListener('click', async () => {
+        clearTimeout(reset);
+        try {
+          await navigator.clipboard.writeText(code.textContent);
+          button.textContent = 'Скопировано';
+        } catch {
+          window.getSelection().selectAllChildren(code);
+          button.textContent = 'Выделено';
+        }
+        reset = setTimeout(() => { button.textContent = 'Копировать'; }, 2000);
+      });
+      const block = code.closest('.example-content, .command');
+      block.prepend(button);
+    }
+  </script>
+</body>
+</html>
